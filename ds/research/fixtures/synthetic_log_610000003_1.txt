@@ -1,0 +1,30 @@
+Options and seed: synthetic seed:610000003
+-- Boss placements
+Replacing Arena 1810800 (#1810800) in Synthetic arena: Stray Demon (#1810810) from Synthetic source
+Replacing Arena 1010700 (#1010700) in Synthetic arena: Manus, Father of the Abyss (#1210840) from Synthetic source
+Replacing Arena 1010750 (#1010750) in Synthetic arena: Centipede Demon (#1410700) from Synthetic source
+Replacing Arena 1010800 (#1010800) in Synthetic arena: Seath the Scaleless (#1700800) from Synthetic source
+Replacing Arena 1200801 (#1200801) in Synthetic arena: Ceaseless Discharge (#1410600) from Synthetic source
+Replacing Arena 1300800 (#1300800) in Synthetic arena: Asylum Demon (#1810800) from Synthetic source
+Replacing Arena 1000800 (#1000800) in Synthetic arena: Knight Artorias (#1210820) from Synthetic source
+Replacing Arena 1400800 (#1400800) in Synthetic arena: Gravelord Nito (#1310800) from Synthetic source
+Replacing Arena 1500800 (#1500800) in Synthetic arena: Demon Firesage (#1410400) from Synthetic source
+Replacing Arena 1510650 (#1510650) in Synthetic arena: Chaos Witch Quelaag (#1400800) from Synthetic source
+Replacing Arena 1510800 (#1510800) in Synthetic arena: Dark Sun Gwyndolin (#1510650) from Synthetic source
+Replacing Arena 1510801 (#1510801) in Synthetic arena: Bell Gargoyles (#1010800) from Synthetic source
+Replacing Arena 1510811 (#1510811) in Synthetic arena: Pinwheel (#1300800) from Synthetic source
+Replacing Arena 1200800 (#1200800) in Synthetic arena: Four Kings (#1600800) from Synthetic source
+Replacing Arena 1600800 (#1600800) in Synthetic arena: Super Smough (#1510811) from Synthetic source
+Replacing Arena 1310800 (#1310800) in Synthetic arena: Taurus Demon (#1010700) from Synthetic source
+Replacing Arena 1410400 (#1410400) in Synthetic arena: Bed of Chaos (#1410800) from Synthetic source
+Replacing Arena 1410600 (#1410600) in Synthetic arena: Ornstein and Smough (#1510800) from Synthetic source
+Replacing Arena 1410700 (#1410700) in Synthetic arena: Great Grey Wolf Sif (#1200800) from Synthetic source
+Replacing Arena 1100160 (#1100160) in Synthetic arena: Super Ornstein (#1510801) from Synthetic source
+Replacing Arena 1210800 (#1210800) in Synthetic arena: Gaping Dragon (#1000800) from Synthetic source
+Replacing Arena 1210820 (#1210820) in Synthetic arena: Gwyn, Lord of Cinder (#1800800) from Synthetic source
+Replacing Arena 1210840 (#1210840) in Synthetic arena: Black Dragon Kalameet (#1210401) from Synthetic source
+Replacing Arena 1410800 (#1410800) in Synthetic arena: Crossbreed Priscilla (#1100160) from Synthetic source
+Replacing Arena 1700800 (#1700800) in Synthetic arena: Moonlight Butterfly (#1200801) from Synthetic source
+Replacing Arena 1810810 (#1810810) in Synthetic arena: Capra Demon and Dogs (#1010750) from Synthetic source
+Replacing Arena 1210401 (#1210401) in Synthetic arena: Iron Golem (#1500800) from Synthetic source
+Replacing Arena 1800800 (#1800800) in Synthetic arena: Sanctuary Guardian (#1210800) from Synthetic source

@@ -1,0 +1,12 @@
+[package]
+name = "endinsy-elden-ring-prototype"
+version = "0.9.14"
+edition = "2021"
+publish = false
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+panic = "abort"
+
+

@@ -1,0 +1,4 @@
+Automatic detection checks exactly these game executable SHA-256 hashes. Unknown builds fall back to manual tracking.
+DSR: a45aaa36dd2f6cc151670a639ea5547043cf38ea79ff4178b963c6ed71f98d7b
+DS3: ef5e07c55222f14ffddecf2c724a0c2a95cef0d4da0e075b0de0bb108b69498c
+ER: f9118fea2cfd8fa3901e8060bfadb1552cb2471771ded8a5b662c4e298ffb328

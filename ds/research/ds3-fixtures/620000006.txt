@@ -1,0 +1,31 @@
+Options and seed: synthetic seed:620000006
+-- Boss placements
+Replacing Arena 4000800 (#4000800) in Synthetic arena: Pontiff Sulyvahn (#3700850) from Synthetic source
+Replacing Arena 3000800 (#3000800) in Synthetic arena: Champion Gundyr (#4000830) from Synthetic source
+Replacing Arena 3100800 (#3100800) in Synthetic arena: Aldrich, Devourer of Gods (#3700800) from Synthetic source
+Replacing Arena 3300850 (#3300850) in Synthetic arena: Lords of Cinder (#4100800) from Synthetic source
+Replacing Arena 3500800 (#3500800) in Synthetic arena: Demon Prince (#5000801) from Synthetic source
+Replacing Arena 3300801 (#3300801) in Synthetic arena: Darkeater Midir (#5100850) from Synthetic source
+Replacing Arena 3800800 (#3800800) in Synthetic arena: Abyss Watchers (#3300801) from Synthetic source
+Replacing Arena 3800830 (#3800830) in Synthetic arena: Lorian, Elder Prince (#3410832) from Synthetic source
+Replacing Arena 3700850 (#3700850) in Synthetic arena: Dragonslayer Armour (#3010800) from Synthetic source
+Replacing Arena 3900800 (#3900800) in Synthetic arena: Iudex Gundyr (#4000800) from Synthetic source
+Replacing Arena 3000899 (#3000899) in Synthetic arena: Nameless King (#3200851) from Synthetic source
+Replacing Arena 3700800 (#3700800) in Synthetic arena: Yhorm the Giant (#3900800) from Synthetic source
+Replacing Arena 3000830 (#3000830) in Synthetic arena: Crystal Sage (#3300850) from Synthetic source
+Replacing Arena 3010800 (#3010800) in Synthetic arena: Blackflame Friede (#4500800) from Synthetic source
+Replacing Arena 3200800 (#3200800) in Synthetic arena: King of the Storm (#3200850) from Synthetic source
+Replacing Arena 3200850 (#3200850) in Synthetic arena: Curse-rotted Greatwood (#3100800) from Synthetic source
+Replacing Arena 3200851 (#3200851) in Synthetic arena: Consumed King Oceiros (#3000830) from Synthetic source
+Replacing Arena 4000830 (#4000830) in Synthetic arena: Lothric, Younger Prince (#3410830) from Synthetic source
+Replacing Arena 3410830 (#3410830) in Synthetic arena: Slave Knight Gael 2 (#5110800) from Synthetic source
+Replacing Arena 3410832 (#3410832) in Synthetic arena: Champion's Gravetender and Gravetender Greatwolf (#4500860) from Synthetic source
+Replacing Arena 4100800 (#4100800) in Synthetic arena: Dancer of the Boreal Valley (#3000899) from Synthetic source
+Replacing Arena 4500800 (#4500800) in Synthetic arena: Slave Knight Gael 1 (#5110801) from Synthetic source
+Replacing Arena 4500801 (#4500801) in Synthetic arena: Halflight, Spear of the Church (#5100800) from Synthetic source
+Replacing Arena 4500860 (#4500860) in Synthetic arena: Vordt of the Boreal Valley (#3000800) from Synthetic source
+Replacing Arena 5000801 (#5000801) in Synthetic arena: Deacons of the Deep (#3500800) from Synthetic source
+Replacing Arena 5100800 (#5100800) in Synthetic arena: Old Demon King (#3800830) from Synthetic source
+Replacing Arena 5100850 (#5100850) in Synthetic arena: Sister Friede (#4500801) from Synthetic source
+Replacing Arena 5110800 (#5110800) in Synthetic arena: Ancient Wyvern (#3200800) from Synthetic source
+Replacing Arena 5110801 (#5110801) in Synthetic arena: High Lord Wolnir (#3800800) from Synthetic source

@@ -1,0 +1,103 @@
+:root{color-scheme:dark;--bg:#181e1c;--panel:#211f18;--border:#867042;--ink:#f0e2ba;--dim:#b3aa91;--gold:#e4bf79;--good:#81cba3;--bad:#ed8e81;font-family:system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}body.ds3{--bg:#171f26;--panel:#1a242c;--border:#577482;--ink:#dce7ed;--dim:#a1b7c3;--gold:#bfd5e2}body.er{--bg:#18251d;--panel:#202c20;--border:#8b7443;--ink:#f0e6c6;--dim:#aab6a0;--gold:#ebc57e}
+main{width:min(650px,100%);margin:24px auto;padding:0 12px}header{display:flex;justify-content:space-between;font-size:11px;letter-spacing:1.6px;color:var(--dim);padding:0 3px 12px}header strong{color:var(--gold)}
+.clock{border:1px solid var(--border);background:var(--panel);padding:14px 20px 12px;box-shadow:inset 0 0 0 3px #0001;position:relative}.clock:before,.clock:after{content:"";position:absolute;top:-3px;width:5px;height:5px;background:var(--gold);transform:rotate(45deg)}.clock:before{left:10px}.clock:after{right:10px}
+.top,.fine{display:flex;align-items:center;justify-content:space-between;gap:12px}.top{font-size:11px;font-weight:650;letter-spacing:1.6px;color:var(--dim)}#status{font-size:10px;letter-spacing:1px}#status::before{content:"◆";color:var(--dim);margin-right:5px}body.running #status::before{color:var(--good)}body.finished #status::before{color:var(--gold)}body.error #status::before{color:var(--bad)}
+.digits{display:flex;align-items:baseline;justify-content:center;gap:2px;line-height:1.2;white-space:nowrap;font-family:Georgia,'Times New Roman',serif;font-variant-numeric:lining-nums tabular-nums;margin:6px 0 7px}.digits #time{font-size:clamp(39px,10vw,76px);letter-spacing:-1.6px}.digits #tenth{font-size:clamp(22px,6vw,41px);color:var(--gold)}.fine{font-size:11px;color:var(--dim);font-variant-numeric:tabular-nums}
+.latest{margin-top:5px;background:var(--panel);border:1px solid var(--border);padding:10px 14px;display:grid;grid-template-columns:16px minmax(0,1fr) max-content;gap:9px;align-items:center}.latest[hidden]{display:none}.diamond{color:var(--gold);font-size:12px}.boss{min-width:0}.boss span{display:block;color:var(--dim);font-size:9px;font-weight:600;letter-spacing:1px}.boss strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:Georgia,serif;font-size:17px;font-weight:normal}.splitTime{text-align:right;font-size:15px;font-variant-numeric:tabular-nums}.splitTime small{display:block;font-size:11px}.ahead{color:var(--good)}.behind{color:var(--bad)}
+.controls{padding:16px 3px}.controls>div:first-child{display:flex;gap:10px;align-items:center}button,a{color:var(--ink);border:1px solid var(--border);background:var(--panel);padding:8px 13px;font:inherit;text-decoration:none;cursor:pointer}button:disabled{opacity:.45;cursor:default}#notice{font-size:12px;color:var(--dim);line-height:1.5}h2{font-size:12px;font-weight:600;letter-spacing:1.5px;color:var(--gold)}.row{display:grid;grid-template-columns:minmax(0,1fr) max-content 67px;gap:10px;border-bottom:1px solid #ffffff13;padding:9px 0;font-size:13px;font-variant-numeric:tabular-nums}.row span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.row span:last-child{text-align:right}.overlay{background:transparent}.overlay main{width:100%;margin:0;padding:4px 5px}.overlay header,.overlay .controls{display:none}.overlay .clock{padding:10px 15px 8px}.overlay .digits{margin:2px 0 3px}.overlay .digits #time{font-size:clamp(32px,13vw,56px)}.overlay .digits #tenth{font-size:clamp(20px,7vw,32px)}.overlay .latest{padding:7px 10px}.overlay .boss strong{font-size:15px}
+
+/* Finish: a restrained persistent champagne-gold state, independent of game
+   accents; the spark burst exists only for a newly observed finish. */
+body.finished{--finish-gold:#ffda8c;--finish-highlight:#fff1b7}
+body.finished .clock{border-color:#d9af66;box-shadow:inset 0 0 0 3px #d8ad4c12,inset 0 0 24px #d8ad4c12}
+body.finished .clock:before,body.finished .clock:after{background:var(--finish-gold)}
+body.finished #status,body.finished #status::before{color:var(--finish-gold)}
+body.finished .digits #time,body.finished .digits #tenth{color:var(--finish-highlight);text-shadow:0 0 12px #e0ad4a45,0 1px 5px #0008}
+.finish-sparks{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.finish-spark{position:absolute;left:50%;top:51%;width:var(--size);height:var(--size);background:#ffd878;box-shadow:0 0 5px #ffbd52,0 0 10px #ffc66d55;border-radius:1px;opacity:0;animation:finish-burst var(--life) cubic-bezier(.15,.55,.3,1) var(--delay) both;will-change:transform,opacity}
+.finish-spark.bright{background:#fff2b6;box-shadow:0 0 6px #ffcf65,0 0 12px #fbb85477}
+body.finished.finish-celebrating .clock{animation:finish-flash 1.15s ease-out both}
+@keyframes finish-burst{
+ 0%{opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(45deg)}
+ 17%{opacity:1}
+ 58%{opacity:.85}
+ 100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.45) rotate(135deg)}
+}
+@keyframes finish-flash{
+ 0%{box-shadow:inset 0 0 0 3px #e2b54b1a,inset 0 0 24px #e2b54b30}
+ 22%{box-shadow:inset 0 0 0 3px #ffda7c55,inset 0 0 36px #ffda7c35}
+ 100%{box-shadow:inset 0 0 0 3px #d8ad4c12,inset 0 0 24px #d8ad4c12}
+}
+@media(prefers-reduced-motion:reduce){.finish-spark{display:none;animation:none}body.finished.finish-celebrating .clock{animation:none}}
+
+/* Goal editor belongs to dashboard only; no OBS geometry or polling changes. */
+.controls>div:first-child{flex-wrap:wrap}
+#goalDialog{width:min(540px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;color:var(--ink);background:var(--panel);border:1px solid var(--border);box-shadow:0 12px 48px #000b}
+#goalDialog[open]{display:flex;flex-direction:column}
+#goalDialog::backdrop{background:#050908b8}
+.goal-head,.goal-foot{padding:14px 18px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.goal-head{border-bottom:1px solid var(--border)}
+.goal-head h2{margin:0;font-size:15px;letter-spacing:.6px}
+.goal-body{padding:0 18px 12px;overflow:auto;min-height:0}
+#goalCurrent,#goalPending{font-size:14px;margin:12px 0 0;color:var(--gold)}
+#goalLock,#goalStatus{font-size:12px;line-height:1.45;color:var(--dim)}
+#goalPreset{margin:12px 0;padding:0;border:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.goal-preset,.goal-item{display:flex;align-items:center;gap:9px;padding:9px;border:1px solid #ffffff20;cursor:pointer;font-size:13px}
+.goal-preset:has(input:checked),.goal-item:has(input:checked){border-color:var(--border);background:#ffffff08}
+#goalDialog input[type=radio],#goalDialog input[type=checkbox]{accent-color:var(--gold);width:16px;height:16px;flex-shrink:0;margin:0}
+#goalSearch{width:100%;padding:10px;color:var(--ink);background:var(--bg);border:1px solid var(--border);font:inherit}
+.goal-actions{display:flex;gap:7px;margin:8px 0;flex-wrap:wrap}
+.goal-actions button{font-size:12px;padding:6px 9px}
+#goalItems{max-height:min(34vh,300px);overflow:auto;display:grid;gap:4px;padding-right:3px;overscroll-behavior:contain}
+.goal-item strong,.goal-item small{display:block;overflow-wrap:anywhere}
+.goal-item strong{font-weight:550}
+.goal-item small,.goal-empty{font-size:11px;color:var(--dim);margin-top:3px}
+.goal-foot{border-top:1px solid var(--border)}
+#goalCount{margin-right:auto;font-size:13px;color:var(--gold)}
+#goalSave{border-color:var(--gold);color:var(--gold)}
+#goalStatus{flex-basis:100%;margin:0;min-height:1.45em}
+.overlay #goalDialog{display:none!important}
+@media(max-width:380px){.goal-head,.goal-foot{padding:10px}.goal-body{padding:0 10px 8px}#goalPreset{grid-template-columns:1fr}.goal-foot button{padding:7px 9px}}
+
+/* Independent OBS layouts; old /timer-obs and dashboard retain their geometry. */
+#splitBoard[hidden]{display:none}
+.overlay.splits-overlay,.overlay.clock-overlay{height:100vh;overflow:hidden}
+.overlay.splits-overlay main{height:100%;width:100%;padding:5px;display:flex;flex-direction:column;gap:7px}
+.overlay.splits-overlay .clock{flex:none;padding:12px 15px 10px;background:linear-gradient(145deg,var(--panel),var(--bg))}
+.overlay.splits-overlay .digits #time{font-size:clamp(32px,12vw,62px)}
+.overlay.splits-overlay .digits #tenth{font-size:clamp(18px,6vw,33px)}
+.overlay.splits-overlay .latest,.overlay.clock-overlay .latest{display:none!important}
+.splits-overlay #splitBoard{display:flex;flex:1;flex-direction:column;min-height:0;overflow:hidden;border:1px solid var(--border);background:linear-gradient(145deg,var(--panel),var(--bg));box-shadow:inset 0 0 0 3px #0001}
+.splits-overlay .stage-header{display:flex;align-items:center;justify-content:space-between;padding:9px 12px 7px;color:var(--gold);font-size:11px;font-weight:650;letter-spacing:1.2px;border-bottom:1px solid var(--border)}
+.splits-overlay #stageCount{color:var(--dim);font-size:10px;letter-spacing:.4px;font-weight:normal}
+.splits-overlay .stage-columns,.splits-overlay .stage-row{display:grid;grid-template-columns:25px minmax(0,1fr) 85px 66px;align-items:center;gap:7px;padding:0 10px;min-width:0;font-variant-numeric:tabular-nums}
+.splits-overlay .stage-columns{color:var(--dim);font-size:10px;line-height:22px;flex:none;border-bottom:1px solid #ffffff17;letter-spacing:.5px;text-transform:uppercase}
+.splits-overlay .stage-columns span:nth-last-child(-n+2),.splits-overlay .stage-time,.splits-overlay .stage-delta{text-align:right;white-space:nowrap}
+.splits-overlay .stage-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--border) transparent;scrollbar-gutter:stable}
+.splits-overlay .stage-row{min-height:32px;border-bottom:1px solid #ffffff13;font-size:12px;color:var(--ink)}
+.splits-overlay .stage-row:nth-child(even){background:#ffffff04}
+.splits-overlay .stage-no{color:var(--dim);font-size:10px;white-space:nowrap}
+.splits-overlay .stage-name{overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere;line-height:1.1;font-size:12.5px;font-weight:550}
+.splits-overlay .stage-row.latest-stage{background:linear-gradient(90deg,#e4bf7920,transparent);box-shadow:inset 2px 0 var(--gold)}
+.splits-overlay .stage-row.latest-stage .stage-no{color:var(--gold)}
+.splits-overlay .stage-delta{font-size:11px}
+.splits-overlay #stageEmpty{color:var(--dim);text-align:center;padding:25px 12px;font-size:13px}
+.splits-overlay #stageEmpty[hidden]{display:none}
+.overlay.clock-overlay main{width:100%;height:100%;padding:4px 5px;display:flex;align-items:stretch}
+.overlay.clock-overlay .clock{width:100%;padding:7px 10px 5px;display:flex;flex-direction:column;justify-content:center;min-height:0;background:linear-gradient(145deg,var(--panel),var(--bg))}
+.overlay.clock-overlay .clock .fine{display:none}
+.overlay.clock-overlay .top{font-size:9px;letter-spacing:1px;line-height:12px}
+.overlay.clock-overlay #status{font-size:9px;white-space:nowrap;letter-spacing:.6px}
+.overlay.clock-overlay .digits{margin:0;line-height:1;gap:1px}
+.overlay.clock-overlay .digits #time{font-size:clamp(25px,12.8vw,51px);letter-spacing:-1.4px}
+.overlay.clock-overlay .digits #tenth{font-size:clamp(15px,6vw,26px)}
+@media(max-width:380px){.splits-overlay .stage-columns,.splits-overlay .stage-row{grid-template-columns:19px minmax(0,1fr) 68px 54px;gap:4px;padding:0 6px}.splits-overlay .stage-name{font-size:11px}.splits-overlay .stage-time,.splits-overlay .stage-delta{font-size:10px}.splits-overlay .stage-header{padding-left:8px;padding-right:8px}.overlay.splits-overlay .clock{padding:8px 9px}.overlay.splits-overlay .fine{font-size:10px;gap:4px}}
+
+
+/* OBS-only translucent panels, with opaque text and a contrast shadow. */
+.overlay.splits-overlay,.overlay.clock-overlay{--obs-panel-rgb:33,31,24;--obs-bg-rgb:24,30,28}
+.overlay.ds3.splits-overlay,.overlay.ds3.clock-overlay{--obs-panel-rgb:26,36,44;--obs-bg-rgb:23,31,38}
+.overlay.er.splits-overlay,.overlay.er.clock-overlay{--obs-panel-rgb:32,44,32;--obs-bg-rgb:24,37,29}
+.overlay.splits-overlay .clock,.overlay.clock-overlay .clock,.overlay.splits-overlay #splitBoard{background:linear-gradient(145deg,rgba(var(--obs-panel-rgb),.62),rgba(var(--obs-bg-rgb),.44));text-shadow:0 1px 3px #000e,0 0 2px #000c}
+.overlay.splits-overlay .digits,.overlay.clock-overlay .digits{text-shadow:0 2px 5px #000d,0 0 2px #000b}

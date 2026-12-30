@@ -1,0 +1,9 @@
+# Third-party notices, source provenance and licensing
+
+The project is presented as an independently implemented Rust program. The two Cargo locks enumerate only their own package; there are no external Cargo dependencies. This does not independently prove authorship. The source-review export includes no third-party tracker implementation, game executables, game files or original randomizer log files. Game names and trademarks belong to their respective owners; no affiliation is implied.
+
+The verified Windows PE files import Windows system libraries (kernel, UCRT, networking and UI APIs). The linker also includes static runtime objects. The exact LLVM-MinGW distribution explicitly requires reproduction of the mingw-w64 runtime notices with binary redistribution; see third-party/llvm-mingw/COPYING.MinGW-w64-runtime.txt. Included are the exact distribution's LLVM Apache-2.0 with LLVM Exceptions notice, runtime and ancillary mingw license files, and the Rust toolchain's standard-library copyright document and license texts. These files should accompany binary distribution too. They do not grant rights in the project itself.
+
+Toolchain sources / upstream: https://github.com/rust-lang/rust and https://github.com/mstorsjo/llvm-mingw/releases/tag/20260616. Exact toolchain archive checksum in README.
+
+Original project code is distributed under the MIT license. The grant excludes artwork, game marks and third-party materials. The source includes factual IDs and labels used for interoperability; no game files or original logs are distributed. Rights in any separately distributed art should be confirmed. The linked-component notice bundle is based on the exact installed toolchain distribution, not a legal opinion or complete object-level linker audit. No original game files or standalone portrait art are included in the source tree. Demo widget screenshots illustrate tracker functionality.
