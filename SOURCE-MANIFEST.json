@@ -47,8 +47,8 @@
     "docs/assets/er.png": "9a0b6f7ef46010f1baea5b781faac5e7bfa61e116f1507c19d876ffbd691fa31",
     "docs/assets/roulette.png": "6d6275c651f712398bd472f39ca9ff1c40d33dbbe3c0c56a06622fe89a63aec1",
     "docs/assets/splits.png": "acea6a7b31a721bc55dfbdd0004b93b185e9fd9fca1526eb4fbe9eb843e514f7",
-    "docs/index.html": "8eceb73a52b49df23fc4f8b897c0e8594e7d06a8d32bf291e7ab80e1f925b8cd",
-    "docs/site.js": "30521ef3548ce105a36f2ed10c9d2625fd0ed0e0333ddbd5e4d118effc4ea8a9",
+    "docs/index.html": "46e254320b85330b8c73cdcdcd87cb9ad6c962c7b7185219213fef2d803c215c",
+    "docs/site.js": "e8975b13e4203386329dc2877b33669841d6b6a8cda82b0ff383785ee2bc097c",
     "docs/style.css": "12c26a7518669889c7ee7c46f9047a3d0e5ced91f508d47d15b86fdfdf285cf9",
     "ds/Cargo.lock": "411590e0eeabdb456373961d305aac8b28e29721ce206e74fcdd26923bc98135",
     "ds/Cargo.toml": "aada1154d8bb012ef024bec42714be9a71d85d6c80d15402677b64e0ed869fe2",
@@ -143,7 +143,10 @@
     "third-party/rust/licenses/MIT.txt": "b85dcd3e453d05982552c52b5fc9e0bdd6d23c6f8e844b984a88af32570b0cc0",
     "third-party/rust/licenses/NCSA.txt": "39cb0234065c92b9e6cee3830cbb52b1aa289aa8fe9ba2e66730fec5cf05c630",
     "third-party/rust/licenses/OFL-1.1.txt": "8eea8287e5876b539670cadb82e99f9a7afddec6f6730811be1daf25d2e9bcfd",
-    "third-party/rust/licenses/Unicode-3.0.txt": "f5062c9a188d81dfe66b56db4182dcf9e4b17c0d9b0d311a8e20b3a1b075c443"
+    "third-party/rust/licenses/Unicode-3.0.txt": "f5062c9a188d81dfe66b56db4182dcf9e4b17c0d9b0d311a8e20b3a1b075c443",
+    "docs/assets/clock-en.png": "cfc6ddde0a7ddaaa4d9148680596d2739b98390a30c8114704944e682503ce53",
+    "docs/assets/roulette-en.png": "19bc4a222a06f9a2446d576611bb598bc446ea105fbe9c6466d065769f742d50",
+    "docs/assets/splits-en.png": "0b285f7cc8a6651ca8e49eeaf93979bc2a2c134fc71441217d5b7e2c991effe1"
   },
   "native_windows_tests": {
     "passed": 400,
