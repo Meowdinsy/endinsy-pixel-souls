@@ -1,5 +1,5 @@
 # Endinsy Pixel Souls — beta source
-Dark Souls Remastered / Dark Souls III 0.6.24 and Elden Ring 0.9.14.
+Dark Souls Remastered / Dark Souls III 0.6.25 and Elden Ring 0.9.15.
 This is the source of the offline/read-only Windows boss-tracker beta. It does not modify saves or inject code into the games. Do not use with active anti-cheat. Game-specific compatibility requires live offline verification.
 
 ## Build
@@ -29,6 +29,6 @@ LLVM-MinGW release: https://github.com/mstorsjo/llvm-mingw/releases/tag/20260616
 The source package is intentionally separate from the portable Windows distribution: portraits, launch scripts, user profiles and game installations are not included. The UI code and factual game mappings are included. Original project code is MIT-licensed; portraits, third-party materials and game marks are excluded from this grant.
 
 ## Tests and provenance
-Private logs were not exported. The 13 text regression fixtures are synthetic examples reconstructed from numeric mapping IDs; original randomizer options, filenames, seeds and locations were removed. Canonical boss names are retained solely where a test checks tracker behavior. The one DCX test now constructs a synthetic compressed event without any game file. Runtime code and all 15 embedded web resources are unchanged, except that source test sections have sanitized fixture references. Archived game assets, saves, logs, cache and user settings are excluded. Static Elden Ring tables are factual identifiers, canonical names and mappings required by the program; the mapping is limited to factual identifiers and game labels; third-party rights are not granted by the code license.
+Private logs were not exported. The 13 text regression fixtures are synthetic examples reconstructed from numeric mapping IDs; original randomizer options, filenames, seeds and locations were removed. Canonical boss names are retained solely where a test checks tracker behavior. The one DCX test now constructs a synthetic compressed event without any game file. Regression fixtures are sanitized; the current beta includes shared widget language and unified graceful shutdown changes. Archived game assets, saves, logs, cache and user settings are excluded. Static Elden Ring tables are factual identifiers, canonical names and mappings required by the program; the mapping is limited to factual identifiers and game labels; third-party rights are not granted by the code license.
 
-Linux regression results: DS 217 passed / 2 ignored, ER 163 passed / 1 ignored. Ignored cases are not counted as successes. See source manifest for beta executable hashes and build status. This is not a substitute for offline live-game validation.
+Linux regression results: DS 226 passed / 2 ignored, ER 164 passed / 1 ignored. Ignored cases are not counted as successes. See source manifest for beta executable hashes and build status. This is not a substitute for offline live-game validation.

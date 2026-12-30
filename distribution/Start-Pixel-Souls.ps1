@@ -6,6 +6,7 @@ param(
 )
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $MyInvocation.MyCommand.Path
+$env:EPS_LANGUAGE_FILE=Join-Path $root 'ui-language.txt'
 $dsDir=Join-Path $root 'ds'
 $erDir=Join-Path $root 'er'
 $dsExe=Join-Path $dsDir 'endinsy-pixel-souls.exe'

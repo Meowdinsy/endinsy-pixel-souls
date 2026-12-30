@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.6.25 (DS1/DS3) / 0.9.15 (ER) – beta update
+
+- Unified language preference for all dashboards and OBS sources, including standalone timers. New widget links omit the language override.
+- One graceful shutdown for both engines, with checked progress and timer persistence and explicit error reporting.
+- GitHub Pages switches demo screenshots with RU/EN.
+
+This update passed 390 Linux and 414 native Windows tests (3 ignored), separate browser locale/shutdown scenarios, and live local server checks of all seven language state endpoints, settings persistence and two coordinated shutdowns.
+
+Previous beta was verified in a fresh directory on Windows: launcher, all 312 portraits, profile/timer/death persistence and restart. This is not a completely new Windows installation or full live-game coverage.
+
 ## 0.6.24 (DS1/DS3) / 0.9.14 (ER) - public beta, 2026-12-30
 
 - Hardened seed-change and process-identity guards against stale game-world flags and restart edge cases.

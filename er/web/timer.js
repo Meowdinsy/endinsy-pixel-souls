@@ -158,12 +158,12 @@ function updateSplitsBoard(s,splits){
 function labels(){
  goalLabels();
  document.documentElement.lang=english?'en':'ru';$('game').textContent=game==='er'?'ELDEN RING':game==='ds3'?'DARK SOULS III':'DARK SOULS';
- $('heading').textContent=tr('ВРЕМЯ ЗАБЕГА','RUN TIME');$('historyLabel').textContent=tr('СПЛИТЫ','SPLITS');$('splitLabel').textContent=tr('ПОСЛЕДНЯЯ ПОБЕДА','LAST VICTORY');$('obsLink').textContent=tr('Виджет OBS ↗','OBS widget ↗');$('obsLink').href='/timer-obs?game='+game+'&lang='+(english?'en':'ru');
- const base='/timer-obs?game='+game+'&lang='+(english?'en':'ru');if($('obsSplitsLink')){ $('obsSplitsLink').href=base+'&layout=splits';$('obsSplitsLink').textContent=tr('OBS: этапы (520×700)','OBS: splits (520×700)'); }if($('obsClockLink')){ $('obsClockLink').href=base+'&layout=clock';$('obsClockLink').textContent=tr('OBS: часы (360×88)','OBS: clock (360×88)'); }if(overlayLayout==='splits'){const board=$('splitBoard');board.setAttribute('aria-label',tr('Этапы забега','Run splits'));$('stageTitle').textContent=tr('ЭТАПЫ ЗАБЕГА','RUN SPLITS');$('stageNameLabel').textContent=tr('АРЕНА','ARENA');$('stageTimeLabel').textContent=tr('ВРЕМЯ','TIME');$('stageDeltaLabel').textContent=tr('РАЗНИЦА','DELTA');$('stageEmpty').textContent=tr('Ожидание первой победы','Waiting for the first split');}
+ $('heading').textContent=tr('ВРЕМЯ ЗАБЕГА','RUN TIME');$('historyLabel').textContent=tr('СПЛИТЫ','SPLITS');$('splitLabel').textContent=tr('ПОСЛЕДНЯЯ ПОБЕДА','LAST VICTORY');$('obsLink').textContent=tr('Виджет OBS ↗','OBS widget ↗');$('obsLink').href='/timer-obs?game='+game;
+ const base='/timer-obs?game='+game;if($('obsSplitsLink')){ $('obsSplitsLink').href=base+'&layout=splits';$('obsSplitsLink').textContent=tr('OBS: этапы (520×700)','OBS: splits (520×700)'); }if($('obsClockLink')){ $('obsClockLink').href=base+'&layout=clock';$('obsClockLink').textContent=tr('OBS: часы (360×88)','OBS: clock (360×88)'); }if(overlayLayout==='splits'){const board=$('splitBoard');board.setAttribute('aria-label',tr('Этапы забега','Run splits'));$('stageTitle').textContent=tr('ЭТАПЫ ЗАБЕГА','RUN SPLITS');$('stageNameLabel').textContent=tr('АРЕНА','ARENA');$('stageTimeLabel').textContent=tr('ВРЕМЯ','TIME');$('stageDeltaLabel').textContent=tr('РАЗНИЦА','DELTA');$('stageEmpty').textContent=tr('Ожидание первой победы','Waiting for the first split');}
 }
 function render(s){
  const prevEnglish=english;
- if(game!=='er'&&!q.has('lang')&&typeof s.en==='boolean')english=s.en;
+ if(!['ru','en'].includes(q.get('lang'))&&typeof s.en==='boolean')english=s.en;
  const changed=state?.scope!==s.scope;
  const sameScope=!!s.scope&&officialScope===s.scope;
  const finishNow=sameScope&&['ready','running','waiting','paused'].includes(officialStatus)&&s.status==='finished'&&!s.error;

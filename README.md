@@ -30,7 +30,7 @@ Endinsy Pixel Souls brings three games into one browser dashboard, with independ
 1. Open this repository’s **Releases** tab and download the published Windows package when available. Extract the complete archive. Verify provided SHA-256 checksums before running.
 2. Start the supplied Pixel Souls launcher. The dashboard opens locally (default DS1/DS3: `http://127.0.0.1:17847/`; Elden Ring: `http://127.0.0.1:17848/`).
 3. Choose a game and mode, then start the game **offline**. For randomizer mode, select the correct log directory and seed. Review the connected character/profile before relying on automatic counts.
-4. For OBS, use the tracker’s own widget links and add a **Browser Source**. The source is local; OBS must run on the same computer. Stop the tracker via its dashboard when finished.
+4. For OBS, use the tracker’s own widget links and add a **Browser Source**. The source is local; OBS must run on the same computer. Select **Shut down Pixel Souls** in the unified dashboard when finished. Closing the browser alone does not stop the engines.
 
 ### OBS layouts
 | Layout | Recommended source size |
@@ -71,7 +71,7 @@ Endinsy Pixel Souls объединяет три игры в одном брау�
 1. Скачайте опубликованную Windows-сборку на вкладке **Releases**, когда она станет доступна. Распакуйте архив целиком и проверьте SHA-256.
 2. Запустите прилагаемый лаунчер Pixel Souls. Интерфейс откроется локально (адреса по умолчанию: DS1/DS3 — `http://127.0.0.1:17847/`, ER — `http://127.0.0.1:17848/`).
 3. Выберите игру и режим. Запустите игру **офлайн**; для рандомайзера укажите правильный каталог логов и сид. Перед автоматическим учётом проверьте определённый профиль персонажа.
-4. Для OBS скопируйте ссылку нужного виджета из интерфейса и создайте «Источник браузера» на том же компьютере. По окончании остановите трекер через браузер.
+4. Для OBS скопируйте ссылку нужного виджета из интерфейса и создайте «Источник браузера» на том же компьютере. По окончании нажмите **Выключить Pixel Souls** в общем интерфейсе. Закрытие браузера не завершает работу движков.
 
 ### Размеры виджетов
 | Виджет | Рекомендуемый размер |
@@ -107,3 +107,7 @@ The original project code is available under the [MIT License](LICENSE). Use, st
 Оригинальный код доступен по [лицензии MIT](LICENSE): пользуйтесь, изучайте, изменяйте и распространяйте, сохраняя уведомление о лицензии. Игровые названия, сторонние материалы и портреты не входят в лицензию на код.
 
 [How flag detection and victory counting work / Как работают флаги и зачёт побед](DETECTION.md)
+### Widget language / Язык виджетов
+The common language setting is shared by all three games. OBS sources without `lang` follow it; explicit `lang=ru` or `lang=en` intentionally pins the language.
+
+Общий язык применяется ко всем трём играм. Виджеты OBS без параметра `lang` автоматически следуют настройке; `lang=ru` или `lang=en` фиксирует язык намеренно.

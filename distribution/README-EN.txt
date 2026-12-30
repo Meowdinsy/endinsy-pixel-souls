@@ -1,4 +1,4 @@
-ENDINSY PIXEL SOULS — clean portable installation (Windows 10/11 x64; DS 0.6.24 / ER 0.9.14)
+ENDINSY PIXEL SOULS — clean portable installation (Windows 10/11 x64; DS 0.6.25 / ER 0.9.15)
 Do not automatically overwrite an existing tracker folder using this complete archive.
 1. Extract the ENTIRE archive to a new writable folder, such as Documents\Pixel Souls, not Program Files. Do not run EXEs directly from the ZIP.
 2. Run Start-Pixel-Souls.cmd. No administrator access is required. The dashboard opens at http://127.0.0.1:17847/; both services are local only.
@@ -27,4 +27,6 @@ Small independent clock: http://127.0.0.1:17848/timer-obs?layout=clock — 360 x
 
 Launcher startup safety: both fixed loopback ports are checked before either new tracker starts. The launcher confirms that each occupied port belongs to the exact executable process, not merely an executable name. If a new conflict appears during startup, it refuses again. A later engine startup failure can leave the first engine running; close it manually if desired. The launcher never terminates any process automatically.
 
-This beta includes the 0.6.24 / 0.9.14 engine audit and final guarded interface assets. The launcher preflights both fixed ports and verifies listener ownership; a later startup failure can leave one ready engine running and no process is terminated automatically. Native clean Windows startup and actual game integration remain separate beta validation checks.
+This beta includes the 0.6.25 / 0.9.15 engine audit and final guarded interface assets. The launcher preflights both fixed ports and verifies listener ownership; a later startup failure can leave one ready engine running and no process is terminated automatically. Native clean Windows startup and actual game integration remain separate beta validation checks.
+
+To exit, choose “Shut down Pixel Souls” in the unified dashboard and confirm. Both engines save their own progress and timers before closing; the UI reports any unconfirmed shutdown. Closing a browser tab alone does not stop either engine. The language switch now applies to all dashboards and OBS widgets unless the source URL has an explicit lang=ru or lang=en. Remove that parameter to follow the shared setting.

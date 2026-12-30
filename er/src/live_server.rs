@@ -1,4 +1,5 @@
 #![cfg(windows)]
+#[path="ui_language.rs"] mod ui_language;
 use crate::{live_map,live_state::{Tracker,Mode},live_windows::Game,response,response_dashboard,get_req,read_asset,HOST,uid};
 use crate::live_source::{Source,generation_admission,GenerationAdmission};
 use crate::live_profiles::{Profiles,Scope};
@@ -106,8 +107,10 @@ fn random_context(t:&mut Tracker,previous:&mut Option<RandomContext>,now:RandomC
  *previous=Some(now);
 }
 struct DeathRead{run:String,revision:u64,pid:u32,who:Identity,count:u32}
-struct Shared{t:Tracker,path:PathBuf,dirty:bool,reload:bool,next_vanilla:Option<bool>,manual:Profiles,auto:AutoProfiles,timer:crate::run_timer::Timer,death:crate::death_counter::DeathCounter}
+struct Shared{t:Tracker,path:PathBuf,dirty:bool,reload:bool,next_vanilla:Option<bool>,lang_path:PathBuf,lang:std::cell::Cell<bool>,manual:Profiles,auto:AutoProfiles,timer:crate::run_timer::Timer,death:crate::death_counter::DeathCounter}
 impl Shared {
+ fn locale(&self)->bool{if let Ok(en)=ui_language::read(&self.lang_path){self.lang.set(en);}self.lang.get()}
+ fn set_locale(&self,value:&str)->Result<(),String>{let en=match value{"en"=>true,"ru"=>false,_=>return Err("Invalid language".into())};ui_language::write(&self.lang_path,en).map_err(|e|format!("Cannot save UI language: {e}"))?;self.lang.set(en);Ok(())}
  // Native death evidence is independent of boss-gauge/event flags. A
  // fallback is permitted in vanilla only for an already verified automatic
  // profile; manual/unbound or changed character identities fail closed.
@@ -179,11 +182,11 @@ impl Shared {
   let random=!self.t.layout.vanilla;let j=crate::er::json;
   let mut r=self.timer.view(|id|if random{let (name,_,_)=live_map::arena_meta(id);if name.is_empty(){id.to_string()}else{name.to_string()}}else{self.t.seen.iter().find(|(g,_)|*g==id).and_then(|(_,ds)|ds.last()).and_then(|d|self.t.layout.places.get(d)).map(|p|p.name.clone()).unwrap_or_else(||id.to_string())},j);
   let locations=if random{self.timer.split_ids().into_iter().map(|id|{let(_,loc,_)=live_map::arena_meta(id);format!("\"{id}\":{}",j(loc))}).collect::<Vec<_>>().join(",")}else{String::new()};
-  r.pop();format!("{r},\"run\":{},\"game\":\"er\",\"arenaMode\":{random},\"splitLocations\":{{{locations}}},\"goalKind\":{}}}",crate::er::json(&self.t.run),crate::er::json(self.timer.goal_kind().unwrap_or(if self.t.layout.vanilla{"final"}else{"main"})))
+  r.pop();format!("{r},\"run\":{},\"game\":\"er\",\"en\":{},\"arenaMode\":{random},\"splitLocations\":{{{locations}}},\"goalKind\":{}}}",crate::er::json(&self.t.run),self.locale(),crate::er::json(self.timer.goal_kind().unwrap_or(if self.t.layout.vanilla{"final"}else{"main"})))
  }
  fn profile_json(&self,text:String)->String{
   let mut t=self.manual.add_json(text,&self.t.layout);
-  t.pop();t=format!("{t},\"timerOverlay\":{},\"deathAuto\":{},\"deathAutoReady\":{}}}",self.timer.widget_enabled(),self.death.enabled(),self.death.ready());
+  t.pop();t=format!("{t},\"en\":{},\"timerOverlay\":{},\"deathAuto\":{},\"deathAutoReady\":{}}}",self.locale(),self.timer.widget_enabled(),self.death.enabled(),self.death.ready());
   if !self.t.layout.vanilla{return t}
   let identity=if self.auto.automatic{"auto"}else if self.manual.writable()&&self.auto.current.is_some(){"manual"}else{"unknown"};
   t=t.replace("\"characterIdentity\":\"manual\"",&format!("\"characterIdentity\":\"{identity}\""));t.pop();
@@ -268,6 +271,10 @@ impl Shared {
   self.t=next;self.path=path;self.dirty=false;self.death.reset();Ok(())
  }
 }
+fn save_for_shutdown(s:&mut Shared)->Result<(),String>{
+ if s.dirty{s.persist().map_err(|e|format!("ER progress: {e}"))?;}
+ s.timer.flush_checked().map_err(|e|format!("ER timer: {e}"))
+}
 pub fn serve(root:PathBuf,log:Option<PathBuf>,events:PathBuf,profile:String,confirmed:Option<u32>)->Result<(),String>{
  if profile.is_empty()||profile.len()>32||!profile.chars().all(|c|c.is_ascii_alphanumeric()||c=='-'||c=='_'){return Err("Invalid run profile".into())}
  let log_dir=log.as_ref().and_then(|p|p.parent()).map(Path::to_path_buf).unwrap_or_else(||events.parent().unwrap_or(Path::new(".")).join("spoiler_logs"));
@@ -283,7 +290,7 @@ pub fn serve(root:PathBuf,log:Option<PathBuf>,events:PathBuf,profile:String,conf
  if new&&!t.layout.vanilla{save(&initial_path,&t).map_err(|e|e.to_string())?;}
  if t.layout.vanilla{t.disconnect("Выбери персонажа и цикл; непривязанный прогресс только для просмотра");}
  let manual=Profiles::load(&root,&profile);let auto=AutoProfiles::load(&root,&profile);
- let shared=Arc::new(Mutex::new(Shared{t,path:initial_path,dirty:false,reload:false,next_vanilla:None,manual,auto,timer:crate::run_timer::Timer::new(root.join("er-data").join("timer"),crate::safe_atomic_write),death:crate::death_counter::DeathCounter::new(root.join("er-data").join("death-mode.txt"))}));let exit=Arc::new(AtomicBool::new(false));let enabled=Arc::new(AtomicBool::new(true));
+ let shared=Arc::new(Mutex::new(Shared{t,path:initial_path,dirty:false,reload:false,next_vanilla:None,lang_path:ui_language::path(&root),lang:std::cell::Cell::new(false),manual,auto,timer:crate::run_timer::Timer::new(root.join("er-data").join("timer"),crate::safe_atomic_write),death:crate::death_counter::DeathCounter::new(root.join("er-data").join("death-mode.txt"))}));let exit=Arc::new(AtomicBool::new(false));let enabled=Arc::new(AtomicBool::new(true));
  let ws=shared.clone();let ex=exit.clone();let en=enabled.clone();let worker_root=root.clone();
  let worker=thread::spawn(move||{
   let mut game=None::<Game>;let mut last_check=Instant::now()-Duration::from_secs(8);let mut last_connect=Instant::now()-Duration::from_secs(2);let mut connect_delay=Duration::from_secs(2);let mut invalid=0u32;let mut source_changed=false;let mut reload_error=None::<String>;let mut blocked_pid=None::<u32>;let mut import=if new{confirmed}else{None};let mut last_random_context=None;
@@ -323,20 +330,20 @@ pub fn serve(root:PathBuf,log:Option<PathBuf>,events:PathBuf,profile:String,conf
      s.disconnect(if switching{"Режим загружен; ожидаю игру"}else{"Новый забег загружен; ожидаю игру"});
      Ok(())
     });
-    let mut s=ws.lock().unwrap();s.reload=false;s.next_vanilla=None;
+    let mut s=ws.lock().unwrap();if ex.load(Ordering::Relaxed){break;}s.reload=false;s.next_vanilla=None;
     if let Err(e)=result{reload_error=Some(format!("Не удалось загрузить: {e}. Повтори после устранения причины"));s.disconnect(reload_error.as_deref().unwrap());}
    }
    if last_check.elapsed()>=Duration::from_secs(3){
     last_check=Instant::now();
     if source.as_ref().is_some_and(|s|!s.matches(&log_dir,&events)){source_changed=true;game=None;}
-    if game.as_ref().is_some_and(|g|!g.allowed()){game=None;let mut s=ws.lock().unwrap();s.auto.invalidate();s.disconnect("Ожидание офлайн-игры");}
+    if game.as_ref().is_some_and(|g|!g.allowed()){game=None;let mut s=ws.lock().unwrap();if ex.load(Ordering::Relaxed){break;}s.auto.invalidate();s.disconnect("Ожидание офлайн-игры");}
    }
    if source_changed||reload_error.is_some()||!en.load(Ordering::Relaxed){
-    game=None;let mut s=ws.lock().unwrap();s.auto.invalidate();if !s.reload{s.disconnect(if let Some(e)=&reload_error{e}else if source_changed{"Новый сид: нажми «Новый забег»"}else{"Автосчёт выключен"});}
+    game=None;let mut s=ws.lock().unwrap();if ex.load(Ordering::Relaxed){break;}s.auto.invalidate();if !s.reload{s.disconnect(if let Some(e)=&reload_error{e}else if source_changed{"Новый сид: нажми «Новый забег»"}else{"Автосчёт выключен"});}
    }else{
-    if game.as_ref().is_some_and(|g|!g.running()){game=None;let mut s=ws.lock().unwrap();s.finish_identity(read_current_save().ok());s.disconnect("Игра закрыта; ожидаю перезапуска");}
+    if game.as_ref().is_some_and(|g|!g.running()){game=None;let mut s=ws.lock().unwrap();if ex.load(Ordering::Relaxed){break;}s.finish_identity(read_current_save().ok());s.disconnect("Игра закрыта; ожидаю перезапуска");}
     if game.is_none()&&last_connect.elapsed()>=connect_delay{
-     {let mut s=ws.lock().unwrap();if s.t.layout.vanilla{s.auto.observe_idle(read_current_save().ok());}}
+     {let mut s=ws.lock().unwrap();if ex.load(Ordering::Relaxed){break;}if s.t.layout.vanilla{s.auto.observe_idle(read_current_save().ok());}}
      last_connect=Instant::now();
      // Avoid connecting a new layout to a process that still has the old seed loaded.
      if source.as_ref().is_some_and(|s|!s.matches(&log_dir,&events)){source_changed=true;}
@@ -405,7 +412,7 @@ pub fn serve(root:PathBuf,log:Option<PathBuf>,events:PathBuf,profile:String,conf
       }
      }else{
       invalid+=1;
-      let mut s=ws.lock().unwrap();
+      let mut s=ws.lock().unwrap();if ex.load(Ordering::Relaxed){break;}
       if s.death.enabled()&&en.load(Ordering::Relaxed)&&!ex.load(Ordering::Relaxed){
        // A transient boss-memory read failure doesn't imply the native
        // death counter is unavailable. Recheck it through its own guard.
@@ -419,7 +426,7 @@ pub fn serve(root:PathBuf,log:Option<PathBuf>,events:PathBuf,profile:String,conf
     }
    }
    {
-    let mut s=ws.lock().unwrap();
+    let mut s=ws.lock().unwrap();if ex.load(Ordering::Relaxed){break;}
     if s.dirty{if let Err(e)=s.persist(){eprintln!("Save failed: {e}");s.t.status="Не удалось сохранить прогресс".into()}}
     // An invalid/blocked sample cannot keep the timer running through
     // loading or an identity gap, even if an earlier sample was connected.
@@ -440,6 +447,7 @@ pub fn serve(root:PathBuf,log:Option<PathBuf>,events:PathBuf,profile:String,conf
   let req=uri.split('?').next().unwrap_or("");
   let result=if method=="GET"{
    match req{
+    "/live/shutdown-capability"=>response(&mut stream,"200 OK","text/plain",b"EPS-ER-SHUTDOWN-V1"),
     "/timer"|"/timer-obs"=>response(&mut stream,"200 OK","text/html; charset=utf-8",&web_asset(&root,"timer.html",include_bytes!("../web/timer.html"))),
     "/timer.js"=>response(&mut stream,"200 OK","application/javascript",&web_asset(&root,"timer.js",include_bytes!("../web/timer.js"))),
     "/timer.css"=>response(&mut stream,"200 OK","text/css",&web_asset(&root,"timer.css",include_bytes!("../web/timer.css"))),
@@ -463,7 +471,18 @@ pub fn serve(root:PathBuf,log:Option<PathBuf>,events:PathBuf,profile:String,conf
    if h("origin")!=Some("http://127.0.0.1:17848")||h("x-endinsy-local")!=Some("1"){response(&mut stream,"403 Forbidden","text/plain",b"Local client only")}
    else{
     let mut s=shared.lock().unwrap();
-    if !s.t.accepts_action_run(h("x-endinsy-run")){
+    if req=="/live/lang"{
+     match s.set_locale(&body){Ok(())=>response(&mut stream,"200 OK","application/json",s.snapshot().as_bytes()),Err(e)=>response(&mut stream,"400 Bad Request","text/plain; charset=utf-8",e.as_bytes())}
+    }else if req=="/live/shutdown-all"{
+     // Strict existing Host, Origin and local-client validation remains in
+     // force. Shutdown is application-wide, not tied to a changing run ID.
+     if uri!=req||!body.is_empty(){response(&mut stream,"400 Bad Request","text/plain",b"Invalid global shutdown command")}
+     else if s.reload{response(&mut stream,"409 Conflict","text/plain",b"Seed reload in progress")}
+     else{match save_for_shutdown(&mut s){
+      Ok(())=>{exit.store(true,Ordering::Relaxed);response(&mut stream,"200 OK","text/plain",b"EPS-ER-SHUTDOWN-ACCEPTED")},
+      Err(e)=>response(&mut stream,"500 Internal Server Error","text/plain; charset=utf-8",e.as_bytes())
+     }}
+    }else if !s.t.accepts_action_run(h("x-endinsy-run")){
      response(&mut stream,"409 Conflict","text/plain; charset=utf-8","Этот забег уже сменился; обнови вкладку и повтори".as_bytes())
     }else if req=="/live/death-mode"{
      let result=if h("x-endinsy-run")!=Some(s.t.run.as_str())||s.reload{Err("Death counter run changed".into())}else{
@@ -499,12 +518,13 @@ pub fn serve(root:PathBuf,log:Option<PathBuf>,events:PathBuf,profile:String,conf
      if !s.reload{s.reload=true;s.disconnect("Загружаю последний сид…");s.timer_sync(false,false,false);}
      response(&mut stream,"200 OK","application/json",s.snapshot().as_bytes())
     }else if s.reload && req!="/live/shutdown"{response(&mut stream,"409 Conflict","text/plain",b"Seed reload in progress")}
-    else if req=="/live/enable"||req=="/live/shutdown"{
+    else if req=="/live/shutdown"{
+     if s.reload{response(&mut stream,"409 Conflict","text/plain",b"Seed reload in progress")}else{match save_for_shutdown(&mut s){Ok(())=>{exit.store(true,Ordering::Relaxed);response(&mut stream,"200 OK","application/json",s.snapshot().as_bytes())},Err(e)=>response(&mut stream,"500 Internal Server Error","text/plain; charset=utf-8",e.as_bytes())}}
+    }else if req=="/live/enable"{
      // Never acknowledge shutdown with unsaved progress. A blocked disk can recover.
      match if s.dirty{s.persist()}else{Ok(())}{
       Err(e)=>response(&mut stream,"500 Internal Server Error","text/plain; charset=utf-8",format!("Не удалось сохранить прогресс; повтори после устранения причины: {e}").as_bytes()),
-      Ok(())=>{if req=="/live/shutdown"{exit.store(true,Ordering::Relaxed);s.disconnect("Трекер выключен");s.timer.flush();}
-       else{let b=!enabled.load(Ordering::Relaxed);enabled.store(b,Ordering::Relaxed);if !b{s.disconnect("Автосчёт выключен");s.timer_sync(false,false,false)}}
+      Ok(())=>{let b=!enabled.load(Ordering::Relaxed);enabled.store(b,Ordering::Relaxed);if !b{s.disconnect("Автосчёт выключен");s.timer_sync(false,false,false)}
        response(&mut stream,"200 OK","application/json",s.snapshot().as_bytes())
       }
      }
@@ -530,7 +550,7 @@ pub fn serve(root:PathBuf,log:Option<PathBuf>,events:PathBuf,profile:String,conf
   }else{response(&mut stream,"405 Method Not Allowed","text/plain",b"GET or POST")};
   if let Err(e)=result{eprintln!("HTTP: {e}")}
  }
- exit.store(true,Ordering::Relaxed);let _=worker.join();let mut s=shared.lock().unwrap();if s.dirty{s.persist().map_err(|e|e.to_string())?}s.timer.flush();Ok(())
+ exit.store(true,Ordering::Relaxed);let _=worker.join();let mut s=shared.lock().unwrap();if s.dirty{s.persist().map_err(|e|e.to_string())?}s.timer.flush_checked()?;Ok(())
 }
 
 
@@ -548,7 +568,18 @@ pub fn serve(root:PathBuf,log:Option<PathBuf>,events:PathBuf,profile:String,conf
   let mut t=Tracker::new(layout,"old".into());assert!(t.mark_group_to(10000800,true));t.deaths=7;
   let path=root.join("progress.txt");save(&path,&t).unwrap();
   let manual=Profiles::load(root,"qa");let auto=AutoProfiles::load(root,"qa");let timer=crate::run_timer::Timer::new(root.join("timer"),writer);
-  let mut s=Shared{t,path,dirty:false,reload:false,next_vanilla:None,manual,auto,timer,death:crate::death_counter::DeathCounter::new(root.join("death-mode.txt"))};s.timer_sync(false,false,false);s
+  let mut s=Shared{t,path,dirty:false,reload:false,next_vanilla:None,lang_path:ui_language::path(&root),lang:std::cell::Cell::new(false),manual,auto,timer,death:crate::death_counter::DeathCounter::new(root.join("death-mode.txt"))};s.timer_sync(false,false,false);s
+ }
+ #[test]fn global_shutdown_saves_dirty_progress_and_rejects_failed_write(){
+  let r=root();let mut s=fixture(&r,crate::safe_atomic_write);let good=s.path.clone();let blocked=r.join("blocked");fs::create_dir(&blocked).unwrap();
+  s.t.deaths=11;s.dirty=true;s.path=blocked;assert!(save_for_shutdown(&mut s).is_err());assert!(s.dirty);
+  s.path=good;assert!(save_for_shutdown(&mut s).is_ok());assert!(!s.dirty);assert!(fs::read_to_string(&s.path).unwrap().contains("11"));fs::remove_dir_all(r).unwrap();
+ }
+ #[test]fn global_shutdown_rejects_dirty_timer_write(){
+  fn fail(_: &Path,_:&[u8])->io::Result<()>{Err(io::Error::other("blocked timer"))}
+  let r=root();let mut s=fixture(&r,fail);
+  s.timer.observe(Some("qa"),"qa",&BTreeSet::new(),&BTreeSet::from([1]),true,true,Instant::now());
+  assert!(save_for_shutdown(&mut s).is_err());fs::remove_dir_all(r).unwrap();
  }
  #[test]fn automatic_death_transaction_preserves_manual_edits_and_retries_failed_save(){
   let root=root();let mut s=fixture(&root,crate::safe_atomic_write);s.t.connected=true;

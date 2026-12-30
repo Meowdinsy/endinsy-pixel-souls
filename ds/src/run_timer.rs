@@ -218,7 +218,8 @@ impl Timer{
  }
  fn save(&mut self,now:Instant)->Result<(),String>{if !self.dirty{return Ok(())}if let Some(r)=&self.run{let data=r.encode();if data.len()as u64>=CAP{return Err("Timer size limit reached; original preserved".into())}(self.write)(&self.path(),data.as_bytes()).map_err(|e|e.to_string())?;self.saved=Some(now)}self.dirty=false;Ok(())}
  fn close(&mut self,now:Instant)->Result<(),String>{if let Some(r)=&mut self.run{if r.was_live{self.dirty=true}r.was_live=false;}self.last=None;self.save(now)}
- pub fn flush(&mut self){match self.close(Instant::now()){Ok(())=>{},Err(e)=>self.error=Some(e)}}
+ pub fn flush_checked(&mut self)->Result<(),String>{let result=self.close(Instant::now());if let Err(e)=&result{self.error=Some(e.clone())}result}
+ pub fn flush(&mut self){let _=self.flush_checked();}
  // Progress storage failed while this timer was active: an unknown part of
  // the run cannot become a PB, even when the unsaved mutation was only a
  // reveal/death (no new win). Match the base/effective scope before marking
@@ -754,5 +755,17 @@ mod focused_finish_0623 {
   t.link_previous(Some("A"),"C").unwrap();let file=p.join("previous-C.txt");wr(&file,b"changed external metadata").unwrap();
   assert!(t.abort_previous("C").is_err());t.link_previous(Some("A"),"D").unwrap();t.commit_previous("D");assert_eq!(fs::read(&file).unwrap(),b"changed external metadata");
   fs::remove_dir_all(p).unwrap();
+ }
+}
+
+#[cfg(test)]mod checked_shutdown_tests{
+ use super::*;
+ fn write(path:&Path,bytes:&[u8])->io::Result<()>{fs::create_dir_all(path.parent().unwrap())?;fs::write(path,bytes)}
+ fn denied(_: &Path,_:&[u8])->io::Result<()>{Err(io::Error::other("blocked final save"))}
+ #[test]fn shutdown_reports_write_failure_and_retry(){
+  let dir=std::env::temp_dir().join(format!("eps-stop-timer-{}-{}",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+  let mut t=Timer::new(dir.clone(),write);t.observe(Some("A"),"category",&BTreeSet::new(),&BTreeSet::from([1]),true,true,Instant::now());t.write=denied;
+  assert!(t.flush_checked().is_err());assert!(t.dirty);
+  t.write=write;assert!(t.flush_checked().is_ok());assert!(!t.dirty);fs::remove_dir_all(dir).unwrap();
  }
 }

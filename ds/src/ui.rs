@@ -1,3 +1,4 @@
+#[path="ui_language.rs"] mod ui_language;
 use std::{collections::{BTreeMap,BTreeSet},fs,io::{Read,Write},net::{TcpListener,TcpStream},path::{Path,PathBuf},time::{Duration,Instant}};
 use endinsy_pixel_souls::{ds3,placements::{self,Arena,Mapping,Placement}};
 #[path="profiles.rs"]mod profiles;
@@ -722,6 +723,7 @@ fn prepare_request(s:&mut TcpStream)->Option<PreparedRequest>{
  if headers.get("host").map(String::as_str)!=Some(HOST){response(s,"403 Forbidden","text/plain",b"Invalid Host");return None;}
  if headers.get("sec-fetch-site").is_some_and(|x|x.eq_ignore_ascii_case("cross-site"))&&!(method=="GET"&&matches!(path.as_str(),"/"|"/obs"|"/timer"|"/timer-obs")&&headers.get("sec-fetch-mode").is_some_and(|x|x=="navigate")&&headers.get("sec-fetch-dest").is_some_and(|x|x=="document")){response(s,"403 Forbidden","text/plain",b"Cross-site browser request");return None;}
  let n=match headers.get("content-length").map(|x|x.parse::<usize>()).transpose(){Ok(n)=>n.unwrap_or(0),Err(_)=>{response(s,"400 Bad Request","text/plain",b"Invalid length");return None;}};if n>8192||headers.contains_key("transfer-encoding")||(method!="POST"&&n!=0){response(s,"400 Bad Request","text/plain",b"Invalid length");return None;}
+ if method=="POST"&&path=="/action/shutdown-all"&&headers.get("origin").map(String::as_str)!=Some("http://127.0.0.1:17847"){response(s,"403 Forbidden","text/plain",b"Local UI origin required");return None;}
  if method=="POST" {if headers.get("x-endinsy-local").map(String::as_str)!=Some("1")||headers.get("origin").is_some_and(|o|o!=&format!("http://{HOST}")){response(s,"403 Forbidden","text/plain",b"Local UI only");return None;}
  while buf.len()<cut+n{let Ok(r)=deadline_read(s,&mut b,deadline)else{return None};if r==0{return None;}buf.extend_from_slice(&b[..r]);}
  }
@@ -731,10 +733,61 @@ fn prepare_request(s:&mut TcpStream)->Option<PreparedRequest>{
 #[cfg(test)]
 fn handle(s:&mut TcpStream,states:&mut [State;2],current:&mut usize,assets:&Path){if let Some(request)=prepare_request(s){handle_prepared(s,states,current,assets,request,None);}}
 struct PendingBrowse {stream:TcpStream,target:usize,profile:u64,mode:bool,mapping:String,folder:PathBuf,stale:bool,result:std::sync::mpsc::Receiver<Option<String>>}
+// A local-only fixed peer protocol: no browser CORS, no PID termination,
+// no arbitrary URL or user-supplied endpoint. A capability probe avoids
+// sending a shutdown command to an unrelated application on the ER port.
+fn peer_request(addr:std::net::SocketAddr,method:&str,path:&str)->Result<Option<(u16,String)>,String>{
+ let mut stream=match TcpStream::connect_timeout(&addr,Duration::from_millis(500)){
+  Ok(s)=>s,Err(e) if e.kind()==std::io::ErrorKind::ConnectionRefused=>return Ok(None),Err(e)=>return Err(e.to_string())};
+ let deadline=Instant::now()+Duration::from_secs(3);
+ let message=format!("{method} {path} HTTP/1.1\r\nHost: 127.0.0.1:17848\r\nOrigin: http://127.0.0.1:17848\r\nX-Endinsy-Local: 1\r\nContent-Type: text/plain\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
+ response_write(&mut stream,message.as_bytes(),deadline).map_err(|e|e.to_string())?;
+ let mut data=Vec::new();let mut chunk=[0u8;1024];
+ loop{let n=deadline_read(&mut stream,&mut chunk,deadline).map_err(|e|e.to_string())?;if n==0{break}if data.len()+n>16384{return Err("ER response too large".into())}data.extend_from_slice(&chunk[..n]);}
+ let raw=std::str::from_utf8(&data).map_err(|_|"Invalid ER response")?;
+ let (head,body)=raw.split_once("\r\n\r\n").ok_or("Incomplete ER response")?;
+ let mut lines=head.lines();let status=lines.next().and_then(|l|l.strip_prefix("HTTP/1.1 ")).and_then(|l|l.split_whitespace().next()).and_then(|n|n.parse::<u16>().ok()).ok_or("Invalid ER status")?;
+ let lengths=lines.filter_map(|l|{let(k,v)=l.split_once(':')?;k.eq_ignore_ascii_case("Content-Length").then(||v.trim().parse::<usize>().ok())}).collect::<Vec<_>>();
+ if lengths!=[Some(body.len())]{return Err("Incomplete ER response body".into())}
+ Ok(Some((status,body.into())))
+}
+fn stop_er(addr:std::net::SocketAddr)->Result<&'static str,String>{
+ match peer_request(addr,"GET","/live/shutdown-capability")?{
+  None=>return Ok("offline"),
+  Some((200,body)) if body=="EPS-ER-SHUTDOWN-V1"=>{},
+  _=>return Err("ER did not identify its shutdown protocol; no stop request sent".into()),
+ }
+ match peer_request(addr,"POST","/live/shutdown-all")?{
+  Some((200,body)) if body=="EPS-ER-SHUTDOWN-ACCEPTED"=>Ok("accepted"),
+  Some((code,body))=>Err(format!("ER rejected shutdown ({code}): {body}")),
+  None=>Err("ER stopped responding after identification; shutdown unconfirmed".into()),
+ }
+}
+fn save_all_for_stop(states:&mut [State;2])->Result<(),String>{
+ for st in states.iter_mut(){st.save().map_err(|e|format!("{} progress: {e}",st.game.key()))?;}
+ for st in states.iter_mut(){if let Some(t)=st.timer.as_mut(){t.flush_checked().map_err(|e|format!("{} timer: {e}",st.game.key()))?;}}
+ Ok(())
+}
+fn global_stop(states:&mut [State;2],peer:impl FnOnce()->Result<&'static str,String>)->Result<&'static str,String>{
+ save_all_for_stop(states)?;
+ let status=peer()?;
+ for st in states{st.stop=true;}
+ Ok(status)
+}
 fn handle_prepared(s:&mut TcpStream,states:&mut [State;2],current:&mut usize,assets:&Path,request:PreparedRequest,mut browse:Option<&mut Option<PendingBrowse>>){
  let PreparedRequest{method,path,query,body}=request;
+ let language_path=ui_language::path(assets.parent().unwrap_or(assets));
+ if let Ok(en)=ui_language::read(&language_path){for st in states.iter_mut(){st.lang=en;}}
  if method=="POST"{
  let Some(cmd)=path.strip_prefix("/action/")else{response(s,"404 Not Found","text/plain",b"Not found");return;};let value=body.as_str();
+ if cmd=="shutdown-all"{
+  if query.is_some()||!value.is_empty(){response(s,"400 Bad Request","text/plain",b"Invalid global shutdown command");return;}
+  if browse.as_ref().is_some_and(|p|p.is_some()){response(s,"409 Conflict","text/plain",b"Close folder selection before shutting down");return;}
+  match global_stop(states,||stop_er(([127,0,0,1],17848).into())){
+   Ok(peer)=>response(s,"200 OK","application/json",format!("{{\"shutdown\":\"accepted\",\"er\":\"{peer}\"}}").as_bytes()),
+   Err(e)=>response(s,"409 Conflict","text/plain; charset=utf-8",format!("Pixel Souls remains open; shutdown not confirmed: {e}").as_bytes())
+  }return;
+ }
  let (scope,profile)=match query.as_deref(){
   None=>(None,None),
   Some(q)=>{
@@ -746,7 +799,16 @@ fn handle_prepared(s:&mut TcpStream,states:&mut [State;2],current:&mut usize,ass
  };
 
  if cmd=="game"{if scope.is_some(){response(s,"400 Bad Request","text/plain",b"Game selection is unscoped");return;}let next=match value{"ds1"=>0,"ds3"=>1,_=>{response(s,"400 Bad Request","text/plain",b"Invalid game");return;}};if next!=*current{select_game(current,next);let dir=assets.parent().unwrap().join("data");let _=profiles::atomic_write(&dir.join("active-game.txt"),value.as_bytes());}response(s,"200 OK","application/json",states[*current].view().as_bytes());return;}
+ if cmd=="stop"{
+  if !value.is_empty(){response(s,"400 Bad Request","text/plain",b"Invalid stop command");return;}
+  match save_all_for_stop(states){Ok(())=>{for st in states.iter_mut(){st.stop=true;}response(s,"200 OK","application/json",states[*current].view().as_bytes());},Err(e)=>response(s,"409 Conflict","text/plain; charset=utf-8",e.as_bytes())}return;
+ }
  let target=scope.unwrap_or(*current);
+ if cmd=="lang"{
+  if profile.is_some_and(|id|id!=states[target].book.active){response(s,"409 Conflict","text/plain",b"Profile changed; refresh the tab");return;}
+  let en=match value{"ru"=>false,"en"=>true,_=>{response(s,"400 Bad Request","text/plain",b"Invalid language");return;}};
+  match ui_language::write(&language_path,en){Ok(())=>{for st in states.iter_mut(){st.lang=en;}response(s,"200 OK","application/json",states[target].view().as_bytes())},Err(e)=>response(s,"500 Internal Server Error","text/plain",format!("Cannot save UI language: {e}").as_bytes())}return;
+ }
  if cmd!="stop"&&profile.is_some_and(|id|id!=states[target].book.active){response(s,"409 Conflict","text/plain; charset=utf-8","Профиль изменился, обновите вкладку / Profile changed; refresh the tab".as_bytes());return;}
  // A native folder chooser can remain open for minutes; run it on a separate
  // STA thread. Only the main state thread applies the resulting selection.
@@ -834,7 +896,7 @@ fn finish_browse(pending:&mut Option<PendingBrowse>,states:&mut [State;2]){
 pub fn serve(root:PathBuf)->Result<(),String>{
  use std::sync::{Arc,Mutex,mpsc,atomic::{AtomicBool,Ordering}};
  let listener=TcpListener::bind(("127.0.0.1",PORT)).map_err(|e|e.to_string())?;listener.set_nonblocking(true).map_err(|e|e.to_string())?;
- let mut states=[State::new(root.join("data")),State::for_game(Game::Ds3,root.join("data-ds3"))];for state in &mut states{state.load();state.timer=Some(crate::run_timer::Timer::new(state.data.join("timer"),profiles::atomic_write));state.timer_sync(false);}let mut current=if endinsy_pixel_souls::read_bounded_text(&root.join("data").join("active-game.txt"),64).ok().as_deref()==Some("ds3"){1}else{0};println!("Endinsy Pixel Souls Rust: http://{HOST}/");let mut last=Instant::now();
+ let mut states=[State::new(root.join("data")),State::for_game(Game::Ds3,root.join("data-ds3"))];for state in &mut states{state.load();state.timer=Some(crate::run_timer::Timer::new(state.data.join("timer"),profiles::atomic_write));state.timer_sync(false);}let mut current=if endinsy_pixel_souls::read_bounded_text(&root.join("data").join("active-game.txt"),64).ok().as_deref()==Some("ds3"){1}else{0};let locale=ui_language::path(&root);if let Err(e)=ui_language::seed(&locale,states[current].lang){eprintln!("UI language migration: {e}");}let lang=ui_language::read(&locale).unwrap_or(states[current].lang);for state in &mut states{state.lang=lang;}println!("Endinsy Pixel Souls Rust: http://{HOST}/");let mut last=Instant::now();
  // Parsing is bounded and independent of detector state. At most four
  // slow readers plus eight queued sockets and one pending accepted socket,
  // with eight parsed actions; workers wait for space rather than disconnect.
@@ -1823,3 +1885,44 @@ mod auto_slot_068_tests{
 }
 
 #[cfg(test)]#[path="post_release_audit.rs"]mod post_release_audit;
+
+#[cfg(test)]mod global_shutdown_tests{
+ use super::*;
+ fn root()->PathBuf{std::env::temp_dir().join(format!("eps-global-stop-{}-{}",std::process::id(),std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()))}
+ fn states(root:&Path)->[State;2]{[State::new(root.join("data")),State::for_game(Game::Ds3,root.join("data-ds3"))]}
+ #[test]fn both_profiles_saved_before_peer_and_stop(){
+  let r=root();let mut st=states(&r);st[0].deaths=3;st[1].deaths=8;
+  assert_eq!(global_stop(&mut st,||{
+   assert_eq!(profiles::read(&r.join("data"),Game::Ds1).unwrap().unwrap().0.runs.values().next().unwrap().deaths,3);
+   assert_eq!(profiles::read(&r.join("data-ds3"),Game::Ds3).unwrap().unwrap().0.runs.values().next().unwrap().deaths,8);
+   Ok("accepted")
+  }).unwrap(),"accepted");
+  assert!(st.iter().all(|s|s.stop));fs::remove_dir_all(r).unwrap();
+ }
+ #[test]fn failed_disk_never_contacts_peer_or_stops(){
+  let r=root();let mut st=states(&r);fs::create_dir_all(&r).unwrap();fs::write(&st[1].data,b"blocked").unwrap();
+  assert!(global_stop(&mut st,||panic!("must not send shutdown")).is_err());assert!(st.iter().all(|s|!s.stop));fs::remove_dir_all(r).unwrap();
+ }
+ #[test]fn failed_peer_never_stops_either_ds_state(){
+  let r=root();let mut st=states(&r);assert!(global_stop(&mut st,||Err("peer failed".into())).is_err());assert!(st.iter().all(|s|!s.stop));fs::remove_dir_all(r).unwrap();
+ }
+ fn read_request(s:&mut TcpStream)->String{let mut buf=Vec::new();let mut b=[0];s.set_read_timeout(Some(Duration::from_secs(2))).unwrap();while !buf.ends_with(b"\r\n\r\n"){s.read_exact(&mut b).unwrap();buf.push(b[0]);}String::from_utf8(buf).unwrap()}
+ fn reply(s:&mut TcpStream,code:&str,b:&str){write!(s,"HTTP/1.1 {code}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{b}",b.len()).unwrap();}
+ #[test]fn peer_handshake_only_stops_identified_service(){
+  let l=TcpListener::bind("127.0.0.1:0").unwrap();let a=l.local_addr().unwrap();
+  let worker=std::thread::spawn(move||{let(mut s,_)=l.accept().unwrap();assert!(read_request(&mut s).starts_with("GET /live/shutdown-capability"));reply(&mut s,"200 OK","EPS-ER-SHUTDOWN-V1");drop(s);let(mut s,_)=l.accept().unwrap();let q=read_request(&mut s);assert!(q.starts_with("POST /live/shutdown-all"));assert!(q.contains("Origin: http://127.0.0.1:17848"));assert!(q.contains("X-Endinsy-Local: 1"));reply(&mut s,"200 OK","EPS-ER-SHUTDOWN-ACCEPTED");});
+  assert_eq!(stop_er(a).unwrap(),"accepted");worker.join().unwrap();
+ }
+ #[test]fn peer_foreign_service_only_receives_probe(){
+  let l=TcpListener::bind("127.0.0.1:0").unwrap();let a=l.local_addr().unwrap();
+  let worker=std::thread::spawn(move||{let(mut s,_)=l.accept().unwrap();assert!(read_request(&mut s).starts_with("GET "));reply(&mut s,"200 OK","Other service");drop(s);l.set_nonblocking(true).unwrap();std::thread::sleep(Duration::from_millis(50));assert!(l.accept().is_err());});
+  assert!(stop_er(a).is_err());worker.join().unwrap();
+ }
+ #[test]fn global_stop_origin_checks_do_not_touch_live_server(){
+  for (origin,expected) in [("",403),("Origin: https://example.test\r\n",403),("Origin: http://127.0.0.1:17848\r\n",403),("Origin: http://127.0.0.1:17847\r\n",400)]{
+   let r=root();let mut st=states(&r);let l=TcpListener::bind("127.0.0.1:0").unwrap();let mut client=TcpStream::connect(l.local_addr().unwrap()).unwrap();
+   write!(client,"POST /action/shutdown-all?bad HTTP/1.1\r\nHost: {HOST}\r\nX-Endinsy-Local: 1\r\n{origin}Content-Length: 0\r\n\r\n").unwrap();
+   let(mut socket,_)=l.accept().unwrap();handle(&mut socket,&mut st,&mut 0,&r);drop(socket);let mut output=String::new();client.read_to_string(&mut output).unwrap();assert!(output.starts_with(&format!("HTTP/1.1 {expected}")));assert!(st.iter().all(|s|!s.stop));
+  }
+ }
+}
