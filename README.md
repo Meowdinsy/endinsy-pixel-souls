@@ -9,7 +9,7 @@ Independent Windows boss tracker for **Dark Souls Remastered · Dark Souls III �
 
 [Beta / Бета](#release-status) · [Project page](docs/index.html) · [English](#english) · [Русский](#русский)
 
-![Elden Ring roulette widget — synthetic demo](docs/assets/roulette.png)
+![Elden Ring roulette widget — synthetic demo](docs/assets/roulette-en.png)
 
 </div>
 
