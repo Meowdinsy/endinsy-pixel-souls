@@ -50,7 +50,7 @@ Use the address offered by the selected game's interface so game and locale para
 - This is an independent fan project, not an official product. Dark Souls, Elden Ring and related names belong to their respective rights holders. Project code, art and bundled dependencies may have separate terms; see the repository's license and third-party notices.
 
 ### Release status
-**Public beta.** Features are subject to change. Estimated live-game/feature validation: Elden Ring ~60%; speedrun timers and split trackers ~50%. These are development-team estimates of manual coverage, not automated test pass rates. Full live coverage, clean-install verification and long OBS sessions remain release checks. Report reproducible problems in Issues with the tracker version, game build, mode, steps, expected/actual result, and sanitized screenshots. Never upload personal saves, spoiler logs, stream keys or account tokens.
+**Public beta.** Features are subject to change. Elden Ring tracking and speedrun timers/splits have had less extensive live testing than the established Dark Souls trackers and may still contain inaccuracies or bugs. Full live coverage, clean-install verification and long OBS sessions remain release checks. Report reproducible problems in Issues with the tracker version, game build, mode, steps, expected/actual result, and sanitized screenshots. Never upload personal saves, spoiler logs, stream keys or account tokens.
 
 ---
 
@@ -88,7 +88,7 @@ Endinsy Pixel Souls объединяет три игры в одном брау�
 - Версии игры и рандомайзера имеют значение; неподтверждённые встречи могут требовать ручного учёта.
 - Это независимый фан-проект, не связанный официально с FromSoftware, Bandai Namco или издателями игр. Права на названия принадлежат правообладателям; условия для кода, графики и зависимостей смотрите в лицензиях и уведомлениях репозитория.
 
-**Статус: открытая бета.** Оценка живых/ручных проверок: Elden Ring — около 60%; спидран-таймеры и трекеры сплитов — около 50%. Это оценка покрытия ручным тестированием, а не процент успешных автотестов. Полная живая проверка, чистая установка и длительная работа в OBS остаются отдельными этапами. О проблемах сообщайте в Issues: версия трекера и игры, режим, шаги, ожидаемый и фактический результат. Не прикладывайте личные сохранения, логи со спойлерами, токены и ключи трансляций.
+**Статус: открытая бета.** Трекер Elden Ring и спидран-режимы (таймеры и сплиты) прошли менее обширное тестирование в игре, чем трекеры Dark Souls, и пока могут содержать неточности и ошибки. Полная живая проверка, чистая установка и длительная работа в OBS остаются отдельными этапами. О проблемах сообщайте в Issues: версия трекера и игры, режим, шаги, ожидаемый и фактический результат. Не прикладывайте личные сохранения, логи со спойлерами, токены и ключи трансляций.
 
 ---
 
