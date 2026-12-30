@@ -1,22 +1,24 @@
 {
   "format": "EPS-repository-source-1",
   "version": {
-    "ds": "0.6.25",
+    "ds": "0.6.26",
     "er": "0.9.15"
   },
   "tests": {
     "ds": {
-      "passed": 226,
+      "passed": 228,
+      "failed": 0,
       "ignored": 2
     },
     "er": {
       "passed": 164,
+      "failed": 0,
       "ignored": 1
     }
   },
   "windows_build": {
     "ds": {
-      "sha256": "594660fc1b9d4f12d871026572dea36726acdf660a97a85e1de5d4024f55f411"
+      "sha256": "0b8e9fda2eb622e8503c435ae838250ddb7e98a7b98afa3ed7145a9f38b4d12c"
     },
     "er": {
       "sha256": "a321038482a00adf2383d549bcb539fbf2e7fad71f6e9e7d10e14edff657a676"
@@ -25,21 +27,20 @@
     "rust": "1.101.0",
     "llvm_mingw": "20260616 UCRT"
   },
-  "native_windows_tests": {
-    "passed": 414,
-    "failed": 0,
-    "ignored": 3
-  },
   "files": {
     ".gitignore": "aa8e6ae22d0607c2f6431a815c6a754b8c96bb9297cb0b682a87a0927a0be415",
-    "BUILD.md": "5aa936085496085ed26dbaa6158ff15550ae51846fa3631c374b539dde5106f3",
-    "CHANGELOG.md": "82a7278ce054376443f1691ab2d4abbe4da806e7947b8f6c11b6cef2e16d93ee",
+    "BUILD.md": "46f7b116a07b3366f128f583a0394d6f175e172a365084ef9918570d0fade40e",
+    "CHANGELOG.md": "0f1c616d227a930f2a4125e8c9d5445b1451882146678150a0889b90f1e12b8d",
     "DETECTION.md": "374386c174778cbfcd8dec42b58cadc30ed6d67a0a9e0de5515c961fc0af9900",
-    "distribution/README-EN.txt": "1c6d4595b64f371dd668042d3132e76a659e3d14923cbed42007d42e89856883",
-    "distribution/README-RU.txt": "fb63791e6329d660ac4ed825a7f3f511d79e58aa9c995781085e39924b96aff7",
+    "LICENSE": "f04412bea436b900b9c0d1d1f6dd6e8aca2f30b3e7d239432a7d6188413504d9",
+    "README.md": "2d5a688271fcd0345fece3756db761a0f30f4739dbf17f7b78abafabe5d6cc5f",
+    "SECURITY.md": "5951738d89dffb0d559a95d85406004ea3f3ba518d8a5c704a06b3051f7bced0",
+    "THIRD-PARTY-NOTICES.md": "2fd6a61016defa0e12a64b32ee1428acb275542525cf6d1b4eae86d8c5c2a9ef",
+    "distribution/README-EN.txt": "3b99ac5538f3b9eabb63871ce92695864bcd0bf0463b714d209cca5d7e4178b3",
+    "distribution/README-RU.txt": "0d7ea9ecf39c3b480e0648d101a4b1e0148a14e17a4aeffc1341564754f3f07c",
+    "distribution/SUPPORTED-BUILDS.txt": "6804c9114b90b9512cdb04bc8acaf65a1d4fb14dc79d0c43a3cc447fdcc50725",
     "distribution/Start-Pixel-Souls.cmd": "5ebc9a192b1072be353d504fab44bf163ada8c76a4aee00e5ff62f3be22f10a8",
     "distribution/Start-Pixel-Souls.ps1": "28d7706928bda2839442e82796a7cddd4768ac2abc9b40940b221565d5c694ba",
-    "distribution/SUPPORTED-BUILDS.txt": "6804c9114b90b9512cdb04bc8acaf65a1d4fb14dc79d0c43a3cc447fdcc50725",
     "docs/.nojekyll": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "docs/assets/clock-en.png": "cfc6ddde0a7ddaaa4d9148680596d2739b98390a30c8114704944e682503ce53",
     "docs/assets/clock.png": "cd77f7b16cdd9907d6665d5cb5dd5768e0b43982105b75438c6e4ee60e6dc87f",
@@ -50,11 +51,11 @@
     "docs/assets/roulette.png": "6d6275c651f712398bd472f39ca9ff1c40d33dbbe3c0c56a06622fe89a63aec1",
     "docs/assets/splits-en.png": "0b285f7cc8a6651ca8e49eeaf93979bc2a2c134fc71441217d5b7e2c991effe1",
     "docs/assets/splits.png": "acea6a7b31a721bc55dfbdd0004b93b185e9fd9fca1526eb4fbe9eb843e514f7",
-    "docs/index.html": "46e254320b85330b8c73cdcdcd87cb9ad6c962c7b7185219213fef2d803c215c",
+    "docs/index.html": "35aa131a6b36a2616d41fb4c837ca04cb4603f23e53d673426782c94fd60d0a8",
     "docs/site.js": "e8975b13e4203386329dc2877b33669841d6b6a8cda82b0ff383785ee2bc097c",
     "docs/style.css": "12c26a7518669889c7ee7c46f9047a3d0e5ced91f508d47d15b86fdfdf285cf9",
-    "ds/Cargo.lock": "e81cb4311b9becffff7bd958c3bb939ff8ed404af7192fbe36700d95dd44c3c9",
-    "ds/Cargo.toml": "9bab874a4d56e014a32f9808aa9e155bf6f39219349bea4e80fdf1878041472b",
+    "ds/Cargo.lock": "22e2a588f1d41b65fa46980796391ce9f191beb200e5b780f4a2e74a32883582",
+    "ds/Cargo.toml": "a1718b4173b1497b158e7c600a95119e9f5b60b76b3138407c2dce0880a75ca5",
     "ds/research/ds3-fixtures/620000001.txt": "c9fa951c57734c962cfc75c6e37755f32222a57615b095c49fca9a4e9ed9b650",
     "ds/research/ds3-fixtures/620000002.txt": "1a3b32f0684525299a3b268ce43c68959de15bdfa405333954316eda56d46a54",
     "ds/research/ds3-fixtures/620000003.txt": "a6c156d7f9cd9eea150b881b4cf6fad15aac0aaa1827c5d9f9511d39c152c5de",
@@ -68,6 +69,7 @@
     "ds/research/fixtures/synthetic_log_610000003_1.txt": "573c8d2260595e1408bb6d53d15f3d1ce4caafa7447c0fe2763a9ebf4c57c039",
     "ds/research/fixtures/synthetic_log_610000004_1.txt": "d7cc401b7e90aeb2bad37e4ff33dfc05506f95e717c2c06d92b60d053e4de9e5",
     "ds/research/fixtures/synthetic_log_610000005_1.txt": "38c1acebfffc5e5a96f5e0e8da31932f1e7135c1d78d30af1396cd7dab87531b",
+    "ds/research/qa-wide-http.py": "64a2910f8a82d96f3f82f2242c01222d3e465a810ccf314c68b336c4b91e9fd5",
     "ds/src/death_counter.rs": "9cc291e8941509060a74e76d60b09d43ef7761f8363d70ef360100390152c5f5",
     "ds/src/deep_release_audit.rs": "f370b9c17fb4a8361c4b48aa35226b103678cb366b78865cf5cfcf53f20249da",
     "ds/src/diff.rs": "520b39ab92f9d0be84da59b5bdaa47da9a179fbdefa2979fa60d6bc512759e24",
@@ -85,12 +87,13 @@
     "ds/src/profiles.rs": "2cba6b6afceecc118729654e088df3a38246387672ebbe57c5ec74ced84be33d",
     "ds/src/run_timer.rs": "602e71e14af0a9ad217d068e0a1d5157dbd95b952c9ac7e0f3ac86bfbe12fd3f",
     "ds/src/sha256.rs": "c81f2fbfacb0da2e3133e9f01e98b12d9dcc908880c4295b39d23259cd589aee",
-    "ds/src/ui.rs": "9b2f986a58e8023d4bfdbcf1c11c78b06fa42302327cbb9b8b5a259171abc1dc",
+    "ds/src/ui.rs": "86afe96f9330a04725d0604ac265423a48f91e9aedc9f5a208f2803d1f714be6",
     "ds/src/ui_language.rs": "5a026dbb43fa51ba137b144e9118e942c90afec70893934e5b79aa6263ea6014",
+    "ds/src/wide_history.rs": "81c99c2c9e1cc2f8497a8ace44150b9019a3cafe81e54e367aa9ac1dca6e776e",
     "ds/src/windows.rs": "9e5c8e890a3d7e309d9dba63ecb994d8050f87717f7bb91624d2c63eee5f51f5",
-    "ds/web/app.js": "f655d824f56794b4b5644f042badaad6119f86b1c978e93575e539ce7d04b48e",
-    "ds/web/index.html": "b00eee8459e199a911c553ca79398746c9e161a8dc6fd19f498003b86f30f81e",
-    "ds/web/style.css": "8f519b07b60f77add5e1ce4f0a9d835a51ae4a15096b0cddb01620a4382e238f",
+    "ds/web/app.js": "7c4dbaef329862fe1403063569e516a12bb06b685fce9815e733cb73830985ea",
+    "ds/web/index.html": "edf7b1dfc79174aeb6e753a5faf87d8ae852a81f7debbdf288377b30fbc80a70",
+    "ds/web/style.css": "8f1ceebfffd74690b97755b70ad1b932088bdca6a2c8fdb79217f4dc6922dc39",
     "ds/web/timer.css": "5ebd034aec3184f3484b87009c646d24f965fcf48754ba7a36c110e660f90fe9",
     "ds/web/timer.html": "9699bd09848c199df22fbfb15f3320c4836d8e3eed6eb4473a8085b5fd7d8b73",
     "ds/web/timer.js": "7366e9d044f06a053a679c8d865edaa1214cfc3b4deff8754f5e70743ff7ddee",
@@ -126,9 +129,6 @@
     "er/web/timer.css": "5ebd034aec3184f3484b87009c646d24f965fcf48754ba7a36c110e660f90fe9",
     "er/web/timer.html": "9699bd09848c199df22fbfb15f3320c4836d8e3eed6eb4473a8085b5fd7d8b73",
     "er/web/timer.js": "541aae3dbfa86687a7528196392ad129bcfc2eed4a404aa807f984b710927f3d",
-    "LICENSE": "f04412bea436b900b9c0d1d1f6dd6e8aca2f30b3e7d239432a7d6188413504d9",
-    "README.md": "7c5a6fb3d825ee929d4256eac31cf10e9eff1a266f324290071aba92e9e45622",
-    "SECURITY.md": "5951738d89dffb0d559a95d85406004ea3f3ba518d8a5c704a06b3051f7bced0",
     "third-party/llvm-mingw/COPYING": "99a69660981156c21336fdb5661f89341b013c94e4bf9e1c7467b4745718397f",
     "third-party/llvm-mingw/COPYING.MinGW-w64-runtime.txt": "1db8da07b436c68833c0673ffee3d9fcb2526047f3820b81661865dfedc79a1f",
     "third-party/llvm-mingw/COPYING.MinGW-w64.txt": "f38e6194bd3bfa1b654f118e5acefe0aead437bbe669eee43957ccc65a7127f1",
@@ -147,14 +147,59 @@
     "third-party/rust/licenses/MIT.txt": "b85dcd3e453d05982552c52b5fc9e0bdd6d23c6f8e844b984a88af32570b0cc0",
     "third-party/rust/licenses/NCSA.txt": "39cb0234065c92b9e6cee3830cbb52b1aa289aa8fe9ba2e66730fec5cf05c630",
     "third-party/rust/licenses/OFL-1.1.txt": "8eea8287e5876b539670cadb82e99f9a7afddec6f6730811be1daf25d2e9bcfd",
-    "third-party/rust/licenses/Unicode-3.0.txt": "f5062c9a188d81dfe66b56db4182dcf9e4b17c0d9b0d311a8e20b3a1b075c443",
-    "THIRD-PARTY-NOTICES.md": "2fd6a61016defa0e12a64b32ee1428acb275542525cf6d1b4eae86d8c5c2a9ef"
+    "third-party/rust/licenses/Unicode-3.0.txt": "f5062c9a188d81dfe66b56db4182dcf9e4b17c0d9b0d311a8e20b3a1b075c443"
   },
-  "live_local_smoke": {
+  "previous_native_windows_tests": {
+    "passed": 414,
+    "failed": 0,
+    "ignored": 3
+  },
+  "native_windows_tests": {
+    "status": "final package Windows runtime acceptance pending; do not infer native test coverage from cross build"
+  },
+  "prior_release_live_local_smoke": {
     "restart": true,
     "productionPreserved": 34,
     "globalShutdown": 2,
     "languageEndpoints": 7,
     "passed": true
+  },
+  "previous_candidate_verification": {
+    "browser_independent_and_root_assertions": 262,
+    "actual_local_server_assertions": 42,
+    "windows_cross_check": "passed",
+    "windows_cross_build": "passed",
+    "live_windows_obs": "pending"
+  },
+  "final_verification": {
+    "linux_rust": {
+      "passed": 392,
+      "failed": 0,
+      "ignored": 3
+    },
+    "isolated_linux_http_assertions": 52,
+    "exact_approved_web_sha256": {
+      "app.js": "7c4dbaef329862fe1403063569e516a12bb06b685fce9815e733cb73830985ea",
+      "style.css": "8f1ceebfffd74690b97755b70ad1b932088bdca6a2c8fdb79217f4dc6922dc39",
+      "index.html": "edf7b1dfc79174aeb6e753a5faf87d8ae852a81f7debbdf288377b30fbc80a70"
+    },
+    "windows_cross_check": {
+      "ds": "passed",
+      "er": "passed"
+    },
+    "windows_cross_build": {
+      "ds": "passed",
+      "er": "retained byte-for-byte from 0.9.15"
+    },
+    "embedded_ds_web_assets_verified": 6,
+    "windows_browser_assertions_approved_final_assets": {
+      "split_layouts": 6,
+      "above_layout": 2,
+      "optical_geometry": 378,
+      "full_width": 22,
+      "localized_names": 228
+    },
+    "prior_candidate_isolated_windows_assertions": 14,
+    "live_gameplay_obs": "extended live encounters pending"
   }
 }

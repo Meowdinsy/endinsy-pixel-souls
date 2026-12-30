@@ -2,6 +2,7 @@
 use std::{collections::{BTreeMap,BTreeSet},fs,io::{Read,Write},net::{TcpListener,TcpStream},path::{Path,PathBuf},time::{Duration,Instant}};
 use endinsy_pixel_souls::{ds3,placements::{self,Arena,Mapping,Placement}};
 #[path="profiles.rs"]mod profiles;
+#[path="wide_history.rs"]mod wide_history;
 #[path="layout_guard.rs"]mod layout_guard;
 use profiles::{Book,Run,Prefs,CharacterScope,fingerprint};
 use crate::identity::Observation;
@@ -112,11 +113,25 @@ fn unique_legacy_mapping(game:Game,folder:&Path,seed:u32)->Result<Mapping,String
 }
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
 enum LoadBlock{MissingLog(u32),InvalidSettings,InvalidProfiles}
-struct State{book:Book,character_auto:bool,closing_save:Option<ClosingSave>,auto_probe:Option<(Observation,BTreeMap<u32,bool>)>,auto_current:Option<Observation>,character_error:String,character_confirmed:bool,character_ready:bool,character_token:Option<(u64,u64)>,character_probe:Option<BTreeMap<u32,bool>>,blocked_pid:Option<u32>,layout_guard:Option<layout_guard::Guard>,layout_guard_invalid:bool,load_block:Option<LoadBlock>,game:Game,map:Mapping,folder:PathBuf,mode:bool,done:BTreeSet<u32>,branches:BTreeSet<u32>,undo:Vec<(BTreeSet<u32>,BTreeSet<u32>,u32)>,selected:u32,last:u32,deaths:u32,death_counter:crate::death_counter::DeathCounter,show_deaths:bool,show_dlc:bool,lang:bool,status:String,auto:bool,waiting:bool,seed_changed:bool,await_fresh:bool,next_attach:Instant,probe:Option<BTreeMap<u32,bool>>,previous:Option<BTreeMap<u32,bool>>,pending:BTreeSet<u32>,active:Vec<u32>,data:PathBuf,stop:bool,timer:Option<crate::run_timer::Timer>,timer_world:Option<(u64,u64)>,
+struct State{book:Book,wide_history:wide_history::WideHistory,character_auto:bool,closing_save:Option<ClosingSave>,auto_probe:Option<(Observation,BTreeMap<u32,bool>)>,auto_current:Option<Observation>,character_error:String,character_confirmed:bool,character_ready:bool,character_token:Option<(u64,u64)>,character_probe:Option<BTreeMap<u32,bool>>,blocked_pid:Option<u32>,layout_guard:Option<layout_guard::Guard>,layout_guard_invalid:bool,load_block:Option<LoadBlock>,game:Game,map:Mapping,folder:PathBuf,mode:bool,done:BTreeSet<u32>,branches:BTreeSet<u32>,undo:Vec<(BTreeSet<u32>,BTreeSet<u32>,u32)>,selected:u32,last:u32,deaths:u32,death_counter:crate::death_counter::DeathCounter,show_deaths:bool,show_dlc:bool,lang:bool,status:String,auto:bool,waiting:bool,seed_changed:bool,await_fresh:bool,next_attach:Instant,probe:Option<BTreeMap<u32,bool>>,previous:Option<BTreeMap<u32,bool>>,pending:BTreeSet<u32>,active:Vec<u32>,data:PathBuf,stop:bool,timer:Option<crate::run_timer::Timer>,timer_world:Option<(u64,u64)>,
 #[cfg(all(windows,target_pointer_width="64"))]reader:Option<crate::windows::UiReader>}
 impl State{
  fn new(data:PathBuf)->Self{Self::for_game(Game::Ds1,data)}
- fn for_game(game:Game,data:PathBuf)->Self{let death_counter=crate::death_counter::DeathCounter::new(data.join("death-mode.txt"));Self{book:Book::default(),character_auto:false,closing_save:None,auto_probe:None,auto_current:None,character_error:String::new(),character_confirmed:false,character_ready:false,character_token:None,character_probe:None,blocked_pid:None,layout_guard:None,layout_guard_invalid:false,load_block:None,game,map:vanilla_for(game),folder:PathBuf::new(),mode:false,done:BTreeSet::new(),branches:BTreeSet::new(),undo:vec![],selected:0,last:0,deaths:0,death_counter,show_deaths:true,show_dlc:true,lang:false,status:"Ручной режим / Manual mode".into(),auto:false,waiting:false,seed_changed:false,await_fresh:false,next_attach:Instant::now(),probe:None,previous:None,pending:BTreeSet::new(),active:Vec::new(),data,stop:false,timer:None,timer_world:None,#[cfg(all(windows,target_pointer_width="64"))]reader:None}}
+ fn for_game(game:Game,data:PathBuf)->Self{let death_counter=crate::death_counter::DeathCounter::new(data.join("death-mode.txt"));Self{book:Book::default(),wide_history:wide_history::WideHistory::default(),character_auto:false,closing_save:None,auto_probe:None,auto_current:None,character_error:String::new(),character_confirmed:false,character_ready:false,character_token:None,character_probe:None,blocked_pid:None,layout_guard:None,layout_guard_invalid:false,load_block:None,game,map:vanilla_for(game),folder:PathBuf::new(),mode:false,done:BTreeSet::new(),branches:BTreeSet::new(),undo:vec![],selected:0,last:0,deaths:0,death_counter,show_deaths:true,show_dlc:true,lang:false,status:"Ручной режим / Manual mode".into(),auto:false,waiting:false,seed_changed:false,await_fresh:false,next_attach:Instant::now(),probe:None,previous:None,pending:BTreeSet::new(),active:Vec::new(),data,stop:false,timer:None,timer_world:None,#[cfg(all(windows,target_pointer_width="64"))]reader:None}}
+ // The optional journal is derived exclusively from committed progress and
+ // coherent gauge observations, even when no OBS client is connected.
+ fn sync_wide(&mut self){
+  let key=if self.load_block.is_none()&&self.book.active!=0{Some(format!("{}-{}",self.book.active,fingerprint(self.game,self.mode,&self.map)))}else{None};
+  let mut allowed=BTreeSet::new();let mut done=Vec::new();
+  for a in &self.map.arenas{
+   allowed.insert(a.destination);if self.done.contains(&a.destination){done.push(a.destination);}
+   for p in &a.branches{
+    allowed.insert(p.destination);
+    if if self.game==Game::Ds3{self.done.contains(&a.destination)}else{self.branches.contains(&p.destination)}{done.push(p.destination);}
+   }
+  }
+  self.wide_history.sync(&self.data,key,&allowed,&self.active,&done,self.last);
+ }
  fn current_run(&self)->Run{Run{mode:self.mode,map:self.map.clone(),done:self.done.clone(),branches:self.branches.clone(),last:self.last,deaths:self.deaths}}
  fn prefs(&self,folder:PathBuf)->Prefs{Prefs{folder,show_deaths:self.show_deaths,show_dlc:self.show_dlc,lang:self.lang}}
  // Allocate all new profile identities centrally. A crashed New Run can
@@ -526,7 +541,7 @@ impl State{
   self.deaths=self.deaths.saturating_add(delta).min(999999);
   if self.deaths!=before{if self.save().is_err(){self.deaths=before;self.death_counter=checkpoint;self.note_storage_gap();self.status="Ошибка сохранения смертей / Death counter save error".into();}}
  }
- fn poll(&mut self){let mut death_sample=None;self.poll_inner(&mut death_sample);self.observe_deaths(death_sample);}
+ fn poll(&mut self){let mut death_sample=None;self.poll_inner(&mut death_sample);self.observe_deaths(death_sample);self.sync_wide();}
  fn poll_inner(&mut self,_death_sample:&mut Option<(String,u32)>){let _timer_previous=self.timer_world.take();if !self.auto||self.seed_changed||self.load_block.is_some(){return;}#[cfg(all(windows,target_pointer_width="64"))]{
   if self.reader.as_ref().is_some_and(|r|!r.is_running()){self.reader=None;self.connection_lost("Игра закрыта; жду перезапуска / Waiting for game restart");self.next_attach=Instant::now();}
   if self.reader.is_none(){
@@ -673,9 +688,9 @@ impl State{
   result.pop();format!("{result},\"profile\":{},\"game\":{},\"en\":{},\"arenaMode\":{},\"splitNames\":{{{split_names}}},\"goalKind\":{}}}",json(&self.book.active.to_string()),json(self.game.key()),self.lang,self.mode,json(t.goal_kind().unwrap_or("")))
  }
  fn history(&self)->String{let history=self.book.runs.iter().rev().map(|(id,r)|format!("{{\"id\":{},\"random\":{},\"seed\":{},\"fingerprint\":{},\"count\":{},\"deaths\":{},\"characterScope\":{}}}",json(&id.to_string()),r.mode,r.map.seed,json(&r.fingerprint(self.game)),r.done.len(),r.deaths,self.character_scope_json(self.book.scopes.get(id).copied()))).collect::<Vec<_>>().join(",");format!("{{\"active\":{},\"lastRandom\":{},\"pendingLegacy\":{},\"runs\":[{}]}}",json(&self.book.active.to_string()),json(&self.book.last_random.to_string()),self.book.pending_legacy,history)}
- fn view(&self)->String{let mut cards=Vec::new();for a in &self.map.arenas{if self.load_block.is_some()||(!self.show_dlc&&dlc_for(self.game,a.destination)){continue;}for (p,branch) in std::iter::once((&a.first,false)).chain(a.branches.iter().map(|p|(p,true))){let (icon,ru,en)=names_for(self.game,p.source,self.mode);cards.push((icon,format!("{{\"id\":{},\"arena\":{},\"icon\":{},\"ru\":{},\"en\":{},\"done\":{},\"branch\":{},\"pending\":{},\"dlc\":{}}}",p.destination,a.destination,icon,json(ru),json(en),if self.game==Game::Ds3{self.done.contains(&a.destination)}else if branch{self.branches.contains(&p.destination)}else{self.done.contains(&a.destination)},branch,self.pending.contains(&a.destination),dlc_for(self.game,a.destination))));}}
+ fn view(&self)->String{let mut cards=Vec::new();for a in &self.map.arenas{if self.load_block.is_some()||(!self.show_dlc&&dlc_for(self.game,a.destination)){continue;}for (p,branch) in std::iter::once((&a.first,false)).chain(a.branches.iter().map(|p|(p,true))){let (icon,ru,en)=names_for(self.game,p.source,self.mode);cards.push((icon,format!("{{\"id\":{},\"arena\":{},\"icon\":{},\"ru\":{},\"en\":{},\"done\":{},\"branch\":{},\"pending\":{},\"dlc\":{},\"source\":{}}}",p.destination,a.destination,icon,json(ru),json(en),if self.game==Game::Ds3{self.done.contains(&a.destination)}else if branch{self.branches.contains(&p.destination)}else{self.done.contains(&a.destination)},branch,self.pending.contains(&a.destination),dlc_for(self.game,a.destination),p.source)));}}
  cards.sort_by_key(|x|x.0);let total=self.map.arenas.iter().filter(|a|self.show_dlc||!dlc_for(self.game,a.destination)).count();let count=self.map.arenas.iter().filter(|a|(self.show_dlc||!dlc_for(self.game,a.destination))&&self.done.contains(&a.destination)).count();
- format!("{{\"game\":\"{}\",\"timerOverlay\":{},\"seed\":{},\"random\":{},\"count\":{},\"total\":{},\"deaths\":{},\"deathAuto\":{},\"deathAutoReady\":{},\"showDeaths\":{},\"dlc\":{},\"en\":{},\"status\":{},\"auto\":{},\"readable\":{},\"selected\":{},\"active\":[{}],\"last\":{},\"folder\":{},\"profileId\":{},\"mappingFingerprint\":{},\"historySize\":{},{},\"cards\":[{}]}}",self.game.key(),self.timer.as_ref().is_some_and(|t|t.widget_enabled()),self.map.seed,self.mode,count,total,self.deaths,self.death_counter.enabled(),self.death_counter.ready(),self.show_deaths,self.show_dlc,self.lang,json(&self.status),self.auto,self.previous.is_some()&&!self.waiting,self.selected,self.active.iter().map(u32::to_string).collect::<Vec<_>>().join(","),self.last,json(&self.folder.to_string_lossy()),json(&self.book.active.to_string()),json(&fingerprint(self.game,self.mode,&self.map)),self.book.runs.len(),self.character_view(),cards.into_iter().map(|x|x.1).collect::<Vec<_>>().join(","))}
+ format!("{{\"game\":\"{}\",\"timerOverlay\":{},\"seed\":{},\"random\":{},\"count\":{},\"total\":{},\"deaths\":{},\"deathAuto\":{},\"deathAutoReady\":{},\"showDeaths\":{},\"dlc\":{},\"en\":{},\"status\":{},\"auto\":{},\"readable\":{},\"selected\":{},\"active\":[{}],\"last\":{},\"folder\":{},\"profileId\":{},\"mappingFingerprint\":{},\"historySize\":{},\"wideHistory\":[{}],\"wideHistoryApproximate\":{},{},\"cards\":[{}]}}",self.game.key(),self.timer.as_ref().is_some_and(|t|t.widget_enabled()),self.map.seed,self.mode,count,total,self.deaths,self.death_counter.enabled(),self.death_counter.ready(),self.show_deaths,self.show_dlc,self.lang,json(&self.status),self.auto,self.previous.is_some()&&!self.waiting,self.selected,self.active.iter().map(u32::to_string).collect::<Vec<_>>().join(","),self.last,json(&self.folder.to_string_lossy()),json(&self.book.active.to_string()),json(&fingerprint(self.game,self.mode,&self.map)),self.book.runs.len(),self.wide_history.ids.iter().map(u32::to_string).collect::<Vec<_>>().join(","),self.wide_history.approximate,self.character_view(),cards.into_iter().map(|x|x.1).collect::<Vec<_>>().join(","))}
 }
 // Bound the entire response, not each individual write. TCP may accept only
 // part of a response, so a per-write timeout alone can stall the state loop.
@@ -859,6 +874,7 @@ fn handle_prepared(s:&mut TcpStream,states:&mut [State;2],current:&mut usize,ass
   if let Some(pending)=browse.as_deref_mut().and_then(Option::as_mut){if pending.target==target{pending.stale=true;}}
  }
  if outcome.is_ok()&&(old_done!=states[target].done||old_profile!=states[target].book.active||cmd=="auto"||cmd=="stop"){states[target].timer_sync(false);}
+ if outcome.is_ok(){states[target].sync_wide();}
  if outcome.is_ok()&&cmd=="stop"{states[*current].stop=true;}
  match outcome{Ok(())=>response(s,"200 OK","application/json",states[target].view().as_bytes()),Err(e)=>response(s,"400 Bad Request","text/plain; charset=utf-8",e.as_bytes())}return;
  }
@@ -889,14 +905,14 @@ fn finish_browse(pending:&mut Option<PendingBrowse>,states:&mut [State;2]){
   response(&mut pending.stream,"409 Conflict","text/plain",b"Profile changed during folder selection");return;
  }
  if let Some(folder)=result{let old_done=st.done.clone();let old_profile=st.book.active;match st.act("folder",&folder){
-  Ok(())=>{if old_done!=st.done||old_profile!=st.book.active{st.timer_sync(false);}response(&mut pending.stream,"200 OK","application/json",st.view().as_bytes());},
+  Ok(())=>{if old_done!=st.done||old_profile!=st.book.active{st.timer_sync(false);}st.sync_wide();response(&mut pending.stream,"200 OK","application/json",st.view().as_bytes());},
   Err(e)=>response(&mut pending.stream,"400 Bad Request","text/plain; charset=utf-8",e.as_bytes()),
  }}else{response(&mut pending.stream,"200 OK","application/json",st.view().as_bytes());}
 }
 pub fn serve(root:PathBuf)->Result<(),String>{
  use std::sync::{Arc,Mutex,mpsc,atomic::{AtomicBool,Ordering}};
  let listener=TcpListener::bind(("127.0.0.1",PORT)).map_err(|e|e.to_string())?;listener.set_nonblocking(true).map_err(|e|e.to_string())?;
- let mut states=[State::new(root.join("data")),State::for_game(Game::Ds3,root.join("data-ds3"))];for state in &mut states{state.load();state.timer=Some(crate::run_timer::Timer::new(state.data.join("timer"),profiles::atomic_write));state.timer_sync(false);}let mut current=if endinsy_pixel_souls::read_bounded_text(&root.join("data").join("active-game.txt"),64).ok().as_deref()==Some("ds3"){1}else{0};let locale=ui_language::path(&root);if let Err(e)=ui_language::seed(&locale,states[current].lang){eprintln!("UI language migration: {e}");}let lang=ui_language::read(&locale).unwrap_or(states[current].lang);for state in &mut states{state.lang=lang;}println!("Endinsy Pixel Souls Rust: http://{HOST}/");let mut last=Instant::now();
+ let mut states=[State::new(root.join("data")),State::for_game(Game::Ds3,root.join("data-ds3"))];for state in &mut states{state.load();state.sync_wide();state.timer=Some(crate::run_timer::Timer::new(state.data.join("timer"),profiles::atomic_write));state.timer_sync(false);}let mut current=if endinsy_pixel_souls::read_bounded_text(&root.join("data").join("active-game.txt"),64).ok().as_deref()==Some("ds3"){1}else{0};let locale=ui_language::path(&root);if let Err(e)=ui_language::seed(&locale,states[current].lang){eprintln!("UI language migration: {e}");}let lang=ui_language::read(&locale).unwrap_or(states[current].lang);for state in &mut states{state.lang=lang;}println!("Endinsy Pixel Souls Rust: http://{HOST}/");let mut last=Instant::now();
  // Parsing is bounded and independent of detector state. At most four
  // slow readers plus eight queued sockets and one pending accepted socket,
  // with eight parsed actions; workers wait for space rather than disconnect.

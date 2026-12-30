@@ -22,7 +22,7 @@ Endinsy Pixel Souls brings three games into one browser dashboard, with independ
 - Boss encounter and arena progress, including multi-phase encounters. A completed arena counts once.
 - Elden Ring randomizer: 44 main arenas and 208 total encounters in the supported full mapping; settings and DLC may change the goal.
 - Pixel-art boss portraits, live battle status, victory history and manual/automatic death counters.
-- OBS counter, portrait row, Elden Ring vertical and roulette widgets. Ten visible portraits, overflow stack and golden major-encounter accents.
+- OBS counter and portrait row; optional full-width DS1/DS3 roulette with optical portrait normalization, transparent backing and animated discovery history; Elden Ring vertical and roulette widgets with ten visible portraits, overflow stack and golden major-encounter accents.
 - Optional speedrun clock, arena-based splits, previous-run comparison, scrolling history, automatic finish and gold celebration.
 - Russian and English UI. Local browser interface; no cloud account required.
 
@@ -36,11 +36,15 @@ Endinsy Pixel Souls brings three games into one browser dashboard, with independ
 | Layout | Recommended source size |
 |---|---:|
 | Counter / boss row | Use dimensions shown by the tracker |
+| DS1/DS3 roulette, readout above portraits (`/obs?part=wide&layout=above&game=ds1`, or `game=ds3`) | 2560 × 154 |
+| DS1/DS3 roulette, icons only (`layout=icons`) | 2560 × 92 |
+| DS1/DS3 roulette, stats only (`layout=stats`) | 900 × 90 |
+| DS1/DS3 roulette, combined legacy layout (`part=wide`, no `layout`) | 1920 × 150 |
 | Elden Ring roulette (`/obs?part=seal`) | 1040 × 184 |
 | Separate speedrun splits (`/timer-obs?layout=splits`) | 520 × 700 |
 | Standalone clock (`/timer-obs?layout=clock`) | 360 × 88 |
 
-Use the address offered by the selected game's interface so game and locale parameters are included where needed.
+Use the address offered by the selected game's interface so the correct game is included. The optional DS roulette reveals from the centre, fills left and then right, and scales its cards to the source width; use the larger above or icons layout for a full-width 1440p stream. The backing panel is transparent, the portrait sizes are optically normalized, and the original counter/row and Elden Ring URLs are unchanged. Existing source dimensions and positions remain yours to adjust.
 
 ### Safety and limitations
 - **Offline play only, without active anti-cheat.** Do not start online or protected multiplayer with the tracker active; compatibility with anti-cheat is neither promised nor certified.
@@ -50,7 +54,7 @@ Use the address offered by the selected game's interface so game and locale para
 - This is an independent fan project, not an official product. Dark Souls, Elden Ring and related names belong to their respective rights holders. Project code, art and bundled dependencies may have separate terms; see the repository's license and third-party notices.
 
 ### Release status
-**Public beta.** Features are subject to change. Elden Ring tracking and speedrun timers/splits have had less extensive live testing than the established Dark Souls trackers and may still contain inaccuracies or bugs. Full live coverage, clean-install verification and long OBS sessions remain release checks. Report reproducible problems in Issues with the tracker version, game build, mode, steps, expected/actual result, and sanitized screenshots. Never upload personal saves, spoiler logs, stream keys or account tokens.
+**Public beta.** Features are subject to change. Elden Ring tracking, speedrun timers/splits and the new Dark Souls roulette have had less extensive live-game testing than the established Dark Souls trackers and may still contain inaccuracies or bugs. Full live coverage, clean-install verification and long OBS sessions remain release checks. Report reproducible problems in Issues with the tracker version, game build, mode, steps, expected/actual result, and sanitized screenshots. Never upload personal saves, spoiler logs, stream keys or account tokens.
 
 ---
 
@@ -63,7 +67,7 @@ Endinsy Pixel Souls объединяет три игры в одном брау�
 - Учёт арен и многофазных встреч: завершённая арена даёт одну победу.
 - Elden Ring: 44 основные арены и 208 встреч в полном поддерживаемом наборе рандомайзера; параметры и DLC могут менять цель.
 - Пиксельные портреты, отображение боя, история побед, ручной и автоматический счётчик смертей.
-- Счётчик, лента портретов, вертикальный виджет и рулетка Elden Ring: десять видимых портретов, стопка истории и золотые рамки основных встреч.
+- Счётчик и лента портретов; отдельная широкая рулетка DS1/DS3 с оптическим выравниванием портретов, прозрачным фоном и анимацией истории; вертикальный виджет и рулетка Elden Ring: десять видимых портретов, стопка истории и золотые рамки основных встреч.
 - Таймер спидрана, этапы по аренам, сравнение с предыдущим забегом, прокрутка истории и золотая анимация финиша.
 - Интерфейс RU/EN; облачный аккаунт не нужен.
 
@@ -77,9 +81,15 @@ Endinsy Pixel Souls объединяет три игры в одном брау�
 | Виджет | Рекомендуемый размер |
 |---|---:|
 | Счётчик / лента | По подсказке интерфейса |
+| Рулетка DS1/DS3, счётчик над портретами (`/obs?part=wide&layout=above&game=ds1` или `game=ds3`) | 2560 × 154 |
+| Рулетка DS1/DS3, только иконки (`layout=icons`) | 2560 × 92 |
+| Рулетка DS1/DS3, только счёт (`layout=stats`) | 900 × 90 |
+| Рулетка DS1/DS3, прежний совмещённый вид (`part=wide`, без `layout`) | 1920 × 150 |
 | Рулетка Elden Ring | 1040 × 184 |
 | Отдельный таймер с этапами | 520 × 700 |
 | Компактный таймер без списка | 360 × 88 |
+
+Новая рулетка DS раскрывается из центра, заполняет левую половину, потом правую; портреты оптически выровнены и масштабируются по ширине источника. Фон панели прозрачный. Старые источники счётчика, ленты и Elden Ring не изменены. Размер и положение на холсте настраиваются отдельно.
 
 ### Ограничения и безопасность
 - **Только офлайн, без активного античита.** Не использовать в сетевой игре или защищённом мультиплеере; совместимость с античитами не гарантируется.
@@ -88,7 +98,7 @@ Endinsy Pixel Souls объединяет три игры в одном брау�
 - Версии игры и рандомайзера имеют значение; неподтверждённые встречи могут требовать ручного учёта.
 - Это независимый фан-проект, не связанный официально с FromSoftware, Bandai Namco или издателями игр. Права на названия принадлежат правообладателям; условия для кода, графики и зависимостей смотрите в лицензиях и уведомлениях репозитория.
 
-**Статус: открытая бета.** Трекер Elden Ring и спидран-режимы (таймеры и сплиты) прошли менее обширное тестирование в игре, чем трекеры Dark Souls, и пока могут содержать неточности и ошибки. Полная живая проверка, чистая установка и длительная работа в OBS остаются отдельными этапами. О проблемах сообщайте в Issues: версия трекера и игры, режим, шаги, ожидаемый и фактический результат. Не прикладывайте личные сохранения, логи со спойлерами, токены и ключи трансляций.
+**Статус: открытая бета.** Трекер Elden Ring, спидран-режимы (таймеры и сплиты) и новая рулетка Dark Souls прошли менее обширное тестирование в игре, чем прежние трекеры Dark Souls, и пока могут содержать неточности и ошибки. Полная живая проверка, чистая установка и длительная работа в OBS остаются отдельными этапами. О проблемах сообщайте в Issues: версия трекера и игры, режим, шаги, ожидаемый и фактический результат. Не прикладывайте личные сохранения, логи со спойлерами, токены и ключи трансляций.
 
 ---
 

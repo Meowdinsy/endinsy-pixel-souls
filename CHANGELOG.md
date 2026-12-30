@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.26 (DS1/DS3) / 0.9.15 (ER) – wide roulette beta update
+
+- Additional DS1/DS3 OBS roulette: `/obs?part=wide&layout=above&game=ds1` (or `game=ds3`), 2560 × 154; icons only (`layout=icons`), 2560 × 92; stats only (`layout=stats`), 900 × 90. The combined layout without `layout` remains 1920 × 150. The original head, row and timer remain unchanged.
+- Question in the centre, animated reveal, gold victory effect, fill left then grow right. Full-width responsive geometry, transparent backing, optically normalized portrait scale and fitted bilingual names.
+- Separate per-profile presentation journal with backward-compatible progress storage. Multi-phase display never adds arena victories. Older imported order may be approximate.
+- Windows browser and OBS-source layout checks were performed; extended live-game encounter and OBS validation remain separate beta checks. Elden Ring remains 0.9.15.
+
 ## 0.6.25 (DS1/DS3) / 0.9.15 (ER) – beta update
 
 - Unified language preference for all dashboards and OBS sources, including standalone timers. New widget links omit the language override.

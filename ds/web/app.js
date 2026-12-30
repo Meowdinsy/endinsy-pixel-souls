@@ -114,7 +114,7 @@ function renderExactMeter(total,wins){
 let erFrame=null,erReady=false,erVisible=false,erWanted=false,erTimeout=0,erNeedsReload=false,navEpoch=0;
 function portrait(img,icon){img.dataset.icon=icon;const url=(state?.game==='ds3'?'/portraits3/':'/portraits/')+icon+'.png?v=rc-098-obs-art';if(img.dataset.base===url)return;img.dataset.base=url;let attempt=0;img.onerror=()=>{if(img.dataset.base!==url)return;if(attempt<5){attempt++;setTimeout(()=>{if(img.dataset.base===url){img.src=url+'&retry='+attempt;}},250*attempt);}};img.src=url;}
 function decorate(b,c){const justWon=b.classList.contains('obs-just-won')&&c.done;b.className='card'+(state.game==='ds3'&&c.done?' dead':'')+(state.game==='ds3'&&state.active?.includes(c.id)?' focus':'')+(c.done?' done':'')+(state.selected===c.id?' selected':'')+(c.pending?' pending':'')+(state.active?.includes(c.id)?' fighting':'')+(c.branch?' branch':'')+(justWon?' obs-just-won':'');}const query=new URLSearchParams(location.search),part=query.get('part'),obs=location.pathname==='/obs',obsGame=query.get('game')==='ds3'?'ds3':'ds1';
-if(obs){document.body.classList.add('overlay');$('obshead').hidden=part==='row';$('obsrow').hidden=part==='head';}
+if(obs){document.body.classList.add('overlay');document.body.classList.toggle('wide-overlay',part==='wide');if(part==='wide'){const layout=query.get('layout');if(layout==='icons'||layout==='stats'||layout==='above')document.body.classList.add('wide-layout-'+layout);}$('obshead').hidden=part==='row'||part==='wide';$('obsrow').hidden=part==='head'||part==='wide';$('obswide').hidden=part!=='wide';}
 const tr=(a,b)=>lang?b:a;
 const portraitCount=n=>lang?n+' '+(n===1?'portrait':'portraits'):n+' '+(n%100>=11&&n%100<=14?'портретов':n%10===1?'портрет':n%10>=2&&n%10<=4?'портрета':'портретов');
 const confirmText=(a,b)=>window.confirm(tr(a,b));
@@ -263,11 +263,188 @@ const epsSpeedrun=(()=>{
  return {set,disconnect};
 })();
 
-function update(s){const third=s.game==='ds3';const rosterOrder=third?ds3Order:ds1Order;s.cards.sort((a,b)=>rosterOrder.indexOf(a.icon)-rosterOrder.indexOf(b.icon));state=s;lang=obs&&["ru","en"].includes(query.get("lang"))?query.get("lang")==="en":s.en;document.body.classList.toggle('ds3',third);const bonfire=third?25:26,world=third?tr('Лотрик','Lothric'):tr('Лордран','Lordran'),title=third?'DARK SOULS III':'DARK SOULS REMASTERED';document.documentElement.lang=lang?'en':'ru';if(obs&&part!=='row')epsSpeedrun.set(!!s.timerOverlay,s.game,lang,s.profileId,JSON.stringify([s.profileId,s.mappingFingerprint,s.seed,s.random,s.dlc]));if(!obs&&$('timerWidget'))$('timerWidget').checked=!!s.timerOverlay;if(!obs&&$('deathMode')){$('deathMode').value=s.deathAuto?'1':'0';$('deathModeStatus').hidden=!s.deathAuto;$('deathModeStatus').textContent=s.deathAutoReady?tr('Активен','Active'):tr('Ожидание','Waiting');$('deathModeStatus').classList.toggle('ready',!!s.deathAutoReady);$('deathModeStatus').title=$('deathModeStatus').textContent;}if(!obs)document.querySelectorAll('[data-ru]').forEach(x=>{const t=lang?x.dataset.en:x.dataset.ru;if(x.textContent!==t)x.textContent=t;});const score=String(s.count).padStart(2,'0')+' / '+s.total;const fight=s.cards.find(x=>s.active?.includes(x.id));const selected=s.cards.find(x=>x.id===s.selected);const winner=s.cards.find(x=>x.id===s.last&&x.done);const c=fight||selected||winner;if(obs){if(part!=='row'){const active=fight||winner;portrait($('obsIcon'),active?.icon??bonfire);$('obshead').classList.toggle('is-fighting',!!fight);$('obsLabel').textContent=fight?tr('Сейчас в бою','In battle'):winner?tr('Последняя победа','Last victory'):title;$('obsName').textContent=active?(cardTitle(active)):world;$('obsWinsLabel').textContent=tr('Победы','Victories');$('obsCount').textContent=String(s.count).padStart(2,'0');$('obsTotal').textContent=' / '+s.total;$('obsDeaths').hidden=!s.showDeaths;$('obsDeaths').textContent=tr('Смерти: ','Deaths: ')+s.deaths;}if(part!=='head'){const key=JSON.stringify([s.game,lang,s.random,s.cards.map(x=>[x.id,x.icon,x.branch])]);if(key!==lastRoster){$('obsrow').replaceChildren(...s.cards.map(x=>card(x,true)));lastRoster=key;fitObsRow();}else{for(const b of $('obsrow').children){const item=s.cards.find(x=>x.id===Number(b.dataset.id));if(item)decorate(b,item);}}}obsEffects(s,fight,winner);return;}
- $('gameLabel').textContent='ENDINSY / '+title;$('gameTitle').textContent=third?tr('Угасающий огонь','The Fire Fades'):tr('Первородное пламя','The First Flame');$('ds1').classList.toggle('active',!third);$('ds3').classList.toggle('active',third);$('dlcLabel').textContent=third?tr('Дополнения','Expansions'):tr('Олачилль','Oolacile');if($('timerLink'))$('timerLink').href='/timer?game='+s.game;$('obsHeadLink').href='/obs?part=head&game='+s.game;$('obsRowLink').href='/obs?part=row&game='+s.game;$('obsFullLink').href='/obs?game='+s.game;$('footerGame').textContent=third?'TRACKER · THE FIRE FADES':'TRACKER · THE FIRST FLAME';$('status').textContent=!s.auto?tr('Автосчёт выключен','Auto tracking off'):s.status;$('status').classList.toggle('running',s.auto);if(!erVisible)document.title='Endinsy Pixel Souls — '+title;$('status').classList.remove('error');if($('info'))$('info').textContent=s.auto?tr('Автосчёт активен · чтение памяти игры','Auto tracking active · game memory'):tr('Нажмите «Автосчёт Windows», затем переключитесь в игру.','Click Windows auto tracking, then switch to the game.');$('subtitle').textContent=(s.random?tr('Рандомайзер · Сид ','Randomizer · Seed ')+s.seed:tr('Обычная игра','Vanilla'))+' / '+tr('Зачёт ','Progress ')+score;characterUiRender(s);$('vanilla').classList.toggle('active',!s.random);$('random').classList.toggle('active',s.random);$('vanilla').setAttribute('aria-pressed',String(!s.random));$('random').setAttribute('aria-pressed',String(s.random));$('lang').value=s.en?'en':'ru';$('score').textContent=score;renderExactMeter(s.total,s.count);$('baseCount').textContent=portraitCount(s.cards.filter(c=>!c.dlc).length);$('dlcCount').textContent=portraitCount(s.cards.filter(c=>c.dlc).length);$('deaths').textContent=s.deaths;epsFitDeathCount();$('deathStat').hidden=!s.showDeaths;$('showDeaths').checked=s.showDeaths;$('dlc').checked=s.dlc;$('dlcArea').hidden=!s.cards.some(x=>x.dlc);portrait($('heroIcon'),c?c.icon:bonfire);$('dashboard').classList.toggle('is-fighting',!!fight);$('heroName').textContent=c?(cardTitle(c)):world;$('heroTag').textContent=fight?tr('СЕЙЧАС В БОЮ','IN BATTLE'):selected?tr('РУЧНАЯ ЦЕЛЬ · НЕ БОЙ','MANUAL TARGET · NOT COMBAT'):winner?tr('ПОБЕЖДЁН','DEFEATED'):title;$('heroSub').textContent=fight?tr('Обнаружена активная полоса здоровья','Active boss gauge detected'):selected?tr('Выбрано вручную, не статус боя','Manually selected, not combat status'):winner?tr('Последняя победа','Last victory'):tr('Нет активного боя','No active battle');$('auto').textContent=s.auto?tr('Остановить автосчёт','Stop auto tracking'):tr('Автосчёт Windows','Windows auto tracking');$('auto').classList.toggle('active',s.auto);$('import').disabled=!s.readable;$('win').disabled=!s.selected;$('hint').textContent=s.cards.some(c=>c.pending)?tr('Пунктир: новый флаг, нужна ручная проверка','Dashed: candidate flag, verify manually'):tr('Текущий бой по игровой полоске здоровья.','Active fight from game boss gauge.');
+/* Extra OBS source: scoped, spoiler-free, identity-stable history. The
+   detector remains the only authority for completion/counters. */
+const epsWide=(()=>{
+ const Q='?';
+ let scope='',oldDlc=null,initialized=false,oldCount=0,oldDeaths=0,oldShowDeaths=false,
+     oldFocus=new Set(),entries=new Map(),arrows=new Map(),lastState=null,lastGeometry=null,serial=0,offline=false;
+ const root=()=>$('obswide'),stage=()=>$('wideStage');
+ const el=(tag,cls,text)=>{const n=node(tag,text);n.className=cls;return n};
+ const keyFor=c=>String(c.arena??c.id)+':'+String(c.source??c.id);
+ const text=(n,t)=>{t=String(t);if(n.textContent!==t)n.textContent=t;};
+ const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let wideNameFitKey='';
+ function fitWideName(){
+  if(!document.body.classList.contains('wide-layout-above'))return;
+  const n=$('wideName');if(!n||!n.clientWidth)return;
+  const key=n.textContent+'|'+n.clientWidth;if(key===wideNameFitKey)return;wideNameFitKey=key;
+  n.classList.remove('wide-name-wrap');n.style.fontSize='';
+  let px=Math.floor(parseFloat(getComputedStyle(n).fontSize));
+  while(n.scrollWidth>n.clientWidth+1&&px>17){n.style.fontSize=(--px)+'px';}
+  if(n.scrollWidth>n.clientWidth+1)n.classList.add('wide-name-wrap');
+ }
+
+ function makeEntry(key,c){
+  const outer=el('div','wide-entry'+(key===Q?' wide-question':''));outer.dataset.key=key;
+  const slot=el('div','wide-slot'),windowEl=el('div','wide-window');
+  if(key===Q){windowEl.append(el('span','wide-q','?'));}
+  else{
+   const reel=el('div','wide-reel'),unknown=el('span','wide-q','?'),im=el('img','wide-portrait');
+   im.alt='';portrait(im,c.icon);const art=el('div','wide-art');art.append(im);reel.append(unknown,art);windowEl.append(reel);
+   const mark=el('span','wide-check','✓');slot.append(mark);
+   const sparks=el('span','wide-sparks');
+   for(let i=0;i<12;i++){
+    const dot=el('i','wide-ember');const a=i*Math.PI/6, r=30+(i%3)*7;
+    dot.style.setProperty('--dx',Math.round(Math.cos(a)*r)+'px');dot.style.setProperty('--dy',Math.round(Math.sin(a)*r*.72)+'px');dot.style.setProperty('--delay',(i%4)*22+'ms');sparks.append(dot);
+   }slot.append(sparks);
+  }
+  slot.append(windowEl);outer.append(slot);stage().append(outer);
+  const entry={outer,slot,window:windowEl,x:0,done:false,timer:0};entries.set(key,entry);return entry;
+ }
+ function dropEntry(k,e){clearTimeout(e.timer);e.outer.remove();entries.delete(k);}
+ // The same diamond + carved chevron path geometry as the ER roulette.
+ function addArrow(key){
+  const n=el('span','wide-arrow'),suffix='wide'+(++serial),gold='g'+suffix,gem='m'+suffix;
+  n.innerHTML='<svg viewBox="0 0 74 58" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="'+gold+'" x1="0" y1="0" x2="0.22" y2="1"><stop stop-color="#fff0b6"/><stop offset=".23" stop-color="#e4c078"/><stop offset=".48" stop-color="#b58a43"/><stop offset=".62" stop-color="#77511e"/><stop offset="1" stop-color="#d5aa5e"/></linearGradient><linearGradient id="'+gem+'" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8dfa3"/><stop offset=".55" stop-color="#b88a43"/><stop offset="1" stop-color="#795520"/></linearGradient></defs><path d="M4 29 18 15 32 29 18 43Z" fill="url(#'+gem+')" stroke="#382915" stroke-width="1"/><path d="M34 6 68 29 34 52 46 29Z" fill="url(#'+gold+')" stroke="#493417" stroke-width="1" stroke-linejoin="round"/><path d="M34 6 65 29" fill="none" stroke="#f8dda0" stroke-opacity=".85" stroke-width=".75" stroke-linecap="round"/><path d="M18 24 l5 5 -5 5 -5 -5Z" fill="#ffe5a0" opacity=".8"/></svg>';
+  stage().append(n);arrows.set(key,n);return n;
+ }
+ function reset(){
+  for(const [k,e] of entries)dropEntry(k,e);
+  for(const a of arrows.values())a.remove();arrows.clear();oldFocus.clear();initialized=false;lastGeometry=null;
+ }
+ function geometry(s,allCount,items,focus,question,baseline,won){
+  // Use one stable card scale for the entire current roster. Reserve enough
+  // room for the largest DS3 randomizer (29 distinct mapped cards).
+  const width=Math.max(1,root().clientWidth);
+  const large=document.body.classList.contains('wide-layout-icons')||document.body.classList.contains('wide-layout-above');
+  const nominal=Math.max(1,s.total+(s.random?(s.game==='ds3'?4:1):0));
+  // Stable portrait size from 29-slot capacity; independently distribute spacing
+  // across the actual run so all completed portraits reach both safe margins.
+  const layoutCount=items.length>0&&s.count>=s.total&&!question?items.length:Math.max(nominal,items.length+(question?1:0));
+  const leftLimit=Math.floor(layoutCount/2);
+  const capacity=Math.max(nominal,29,layoutCount);
+  const baseStep=Math.max(1,Math.min(large?96:66,Math.floor((width-20)/capacity)));
+  const card=Math.max(1,Math.floor(baseStep*(large?.92:52/66)));
+  const edge=Math.min(10,Math.max(1,Math.floor(width*.004)));
+  const step=layoutCount>1?Math.max(card+1,(width-edge*2-card)/(layoutCount-1)):baseStep;
+  const arrow=Math.max(1,Math.min(16,Math.floor(step-card-1)));
+  root().style.setProperty('--wide-card',card+'px');
+  root().style.setProperty('--wide-arrow',arrow+'px');
+  let activeTail=0;
+  for(let i=items.length-1;i>=0&&focus.has(items[i].key);i--)activeTail++;
+  const archived=items.length-activeTail,left=Math.min(archived,leftLimit);
+  // Odd rows remain exactly centered. Even rows gain half a gap once
+  // the left half is full, allowing equally sized edge margins at completion.
+  const offset=layoutCount%2===0&&left===leftLimit&&items.length>0?step/2:0;
+  const position=i=>Math.round((i-left)*step+offset);
+  const positions=items.map((item,i)=>({key:item.key,x:position(i)}));
+  if(question)positions.push({key:Q,x:position(items.length)});
+  const smoothMotion=initialized&&!baseline&&!reduced();
+  for(const p of positions){
+   const e=entries.get(p.key);if(!e)continue;
+   if(!smoothMotion||!e.outer.dataset.positioned)e.outer.classList.add('wide-snap');
+   else e.outer.classList.remove('wide-snap');
+   e.outer.style.setProperty('--slide-delay',smoothMotion&&won?'220ms':'0ms');
+   e.outer.style.setProperty('--x',p.x+'px');e.x=p.x;e.outer.dataset.positioned='1';
+  }
+  const linkKeys=new Set();
+  for(let i=1;i<positions.length;i++){
+   const a=positions[i-1],b=positions[i],k=a.key+'>'+b.key;
+   linkKeys.add(k);const n=arrows.get(k)||addArrow(k);
+   n.classList.toggle('wide-snap',!smoothMotion);n.style.setProperty('--x',((a.x+b.x)/2)+'px');
+   n.style.setProperty('--slide-delay',smoothMotion&&won?'220ms':'0ms');
+   n.classList.toggle('wide-dim',b.key===Q);
+  }
+  for(const [k,a] of arrows)if(!linkKeys.has(k)){a.remove();arrows.delete(k);}
+  const range=positions.map(p=>p.x),half=Math.min(width/2,Math.max(180,Math.floor(width*.18)));
+  const low=Math.max(-width/2,Math.min(-half,...range.map(x=>x-card/2-28)));
+  const high=Math.min(width/2,Math.max(half,...range.map(x=>x+card/2+28)));
+  const shade=$('wideShade');
+  shade.classList.toggle('wide-snap',!smoothMotion);shade.style.setProperty('--slide-delay',smoothMotion&&won?'220ms':'0ms');
+  shade.style.left=(width/2+low)+'px';shade.style.width=(high-low)+'px';
+  lastGeometry={s,allCount,items,focus,question};
+ }
+ function render(s){
+  const r=root();if(!r)return;
+  const nextScope=JSON.stringify([s.game,s.profileId,s.mappingFingerprint,s.seed,s.random]);
+  const baseline=!initialized||nextScope!==scope||oldDlc!==s.dlc||offline;
+  if(nextScope!==scope||oldDlc!==s.dlc){reset();scope=nextScope;oldDlc=s.dlc;}
+  offline=false;r.classList.remove('wide-offline');lastState=s;
+  r.dataset.approximate=String(!!s.wideHistoryApproximate||!Array.isArray(s.wideHistory));
+  r.title=r.dataset.approximate==='true'?tr('Порядок старых или импортированных побед приблизительный.','Order of older or imported victories is approximate.'):'';
+  const byId=new Map(s.cards.map(c=>[c.id,c])),activeIds=new Set(s.active??[]);
+  const confirmedAlternatives=new Set(s.game==='ds1'?s.cards.filter(c=>c.branch&&c.done).map(c=>c.arena):[]);
+  const eligible=c=>c&&!(s.game==='ds1'&&c.branch&&!c.done&&confirmedAlternatives.has(c.arena));
+  const groups=new Map();
+  for(const c of s.cards){if(!eligible(c))continue;
+   const key=keyFor(c),g=groups.get(key)||{key,ids:[],card:c,active:false,done:false};
+   g.ids.push(c.id);g.done||=c.done;g.active||=activeIds.has(c.id)&&!c.done;
+   if(activeIds.has(c.id))g.card=c;groups.set(key,g);
+  }
+  const order=[];const orderedKeys=new Set();
+  const add=id=>{const c=byId.get(id);if(!eligible(c))return;const key=keyFor(c);if(!orderedKeys.has(key)&&groups.has(key)){orderedKeys.add(key);order.push(groups.get(key))}};
+  for(const id of s.wideHistory??[])add(id);
+  // An old build may supply no journal, or a fresh manual edit can appear
+  // before a journal update. Only already-revealed facts are legal fallback.
+  for(const c of s.cards){if(c.done)add(c.id);}
+  for(const id of activeIds)add(id);
+  const remaining=new Set(order.map(g=>g.key));
+  let won=false;
+  for(const g of order){g.active=g.active&&!g.done;if(!baseline&&g.done&&!entries.get(g.key)?.done)won=true;}
+  const focus=new Set();
+  for(let i=order.length-1;i>=0;i--){
+   const g=order[i];if(!g.active)break;
+   if(baseline||oldFocus.has(g.key)||!entries.has(g.key))focus.add(g.key);else break;
+  }
+  const anyActive=order.some(g=>g.active),allCount=Math.max(1,groups.size),
+        question=!anyActive&&s.count<s.total&&order.length<allCount&&s.cards.length>0;
+  if(question)remaining.add(Q);
+  for(const [k,e] of entries)if(!remaining.has(k))dropEntry(k,e);
+  for(const g of order){
+   const fresh=!entries.has(g.key);const e=entries.get(g.key)||makeEntry(g.key,g.card);
+   const wasDone=e.done;e.done=g.done;
+   e.outer.dataset.id=String(g.card.id);e.outer.dataset.arena=String(g.card.arena??g.card.id);
+   e.outer.dataset.source=String(g.card.source??g.card.id);
+   e.outer.title=cardTitle(g.card);
+   portrait(e.outer.querySelector('.wide-portrait'),g.card.icon);
+   e.outer.classList.toggle('won',g.done);e.outer.classList.toggle('active',g.active);
+   if(fresh&&!baseline&&g.active&&!reduced())e.outer.classList.add('wide-reveal');
+   if(!baseline&&g.done&&!wasDone&&!reduced()){
+    e.outer.classList.remove('wide-reveal','wide-just-won');void e.outer.offsetWidth;e.outer.classList.add('wide-just-won');
+    clearTimeout(e.timer);e.timer=setTimeout(()=>e.outer.classList.remove('wide-just-won'),1100);
+   }else if(!g.done){clearTimeout(e.timer);e.outer.classList.remove('wide-just-won');}
+  }
+  if(question&&!entries.has(Q)){
+   const q=makeEntry(Q);if(!baseline&&!reduced())q.outer.classList.add('wide-arrive');
+  }
+  geometry(s,allCount,order,focus,question,baseline,won);
+  oldFocus=focus;
+  text($('wideBossLabel'),tr('БОССЫ','BOSSES'));text($('wideScore'),String(s.count).padStart(2,'0')+' / '+s.total);
+  $('wideDeathGroup').hidden=!s.showDeaths;text($('wideDeathLabel'),tr('СМЕРТИ','DEATHS'));text($('wideDeaths'),s.deaths);
+  const current=order.find(g=>g.active),last=byId.get(s.last);
+  const lastWin=last?.done?last:[...order].reverse().find(g=>g.done)?.card;
+  const status=current?tr('СЕЙЧАС В БОЮ','IN BATTLE'):lastWin?tr('ПОСЛЕДНЯЯ ПОБЕДА','LAST VICTORY'):tr('ОЖИДАНИЕ','WAITING');
+  $('wideStatus').classList.toggle('wide-fighting',!!current);text($('wideStatus'),status);
+  text($('wideName'),current?cardTitle(current.card):lastWin?cardTitle(lastWin):tr('Неизвестный босс','Unknown boss'));fitWideName();
+  if(!baseline&&s.count>oldCount)obsMotion($('wideScore'),[{opacity:.25,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],{duration:420,easing:'ease-out'});
+  if(!baseline&&s.showDeaths&&oldShowDeaths&&s.deaths>oldDeaths)obsMotion($('wideDeaths'),[{textShadow:'0 0 9px #ff6048',transform:'scale(1.09)'},{textShadow:'0 1px 3px #000',transform:'none'}],{duration:700,easing:'ease-out'});
+  oldCount=s.count;oldDeaths=s.deaths;oldShowDeaths=s.showDeaths;initialized=true;
+ }
+ function disconnect(){
+  offline=true;const r=root();if(!r)return;r.classList.add('wide-offline');
+  for(const e of entries.values()){e.outer.classList.remove('active','wide-reveal','wide-just-won');clearTimeout(e.timer);}
+  $('wideStatus').classList.remove('wide-fighting');text($('wideStatus'),tr('НЕТ СВЯЗИ','CONNECTION LOST'));
+ }
+ window.addEventListener('resize',()=>{if(!obs||part!=='wide'||!lastGeometry)return;const g=lastGeometry;geometry(g.s,g.allCount,g.items,g.focus,g.question,true,false);fitWideName();});
+ return {render,disconnect};
+})();
+
+function update(s){const third=s.game==='ds3';const rosterOrder=third?ds3Order:ds1Order;s.cards.sort((a,b)=>rosterOrder.indexOf(a.icon)-rosterOrder.indexOf(b.icon));state=s;lang=obs&&["ru","en"].includes(query.get("lang"))?query.get("lang")==="en":s.en;document.body.classList.toggle('ds3',third);const bonfire=third?25:26,world=third?tr('Лотрик','Lothric'):tr('Лордран','Lordran'),title=third?'DARK SOULS III':'DARK SOULS REMASTERED';document.documentElement.lang=lang?'en':'ru';if(obs&&part==='wide'){epsWide.render(s);return;}if(obs&&part!=='row')epsSpeedrun.set(!!s.timerOverlay,s.game,lang,s.profileId,JSON.stringify([s.profileId,s.mappingFingerprint,s.seed,s.random,s.dlc]));if(!obs&&$('timerWidget'))$('timerWidget').checked=!!s.timerOverlay;if(!obs&&$('deathMode')){$('deathMode').value=s.deathAuto?'1':'0';$('deathModeStatus').hidden=!s.deathAuto;$('deathModeStatus').textContent=s.deathAutoReady?tr('Активен','Active'):tr('Ожидание','Waiting');$('deathModeStatus').classList.toggle('ready',!!s.deathAutoReady);$('deathModeStatus').title=$('deathModeStatus').textContent;}if(!obs)document.querySelectorAll('[data-ru]').forEach(x=>{const t=lang?x.dataset.en:x.dataset.ru;if(x.textContent!==t)x.textContent=t;});const score=String(s.count).padStart(2,'0')+' / '+s.total;const fight=s.cards.find(x=>s.active?.includes(x.id));const selected=s.cards.find(x=>x.id===s.selected);const winner=s.cards.find(x=>x.id===s.last&&x.done);const c=fight||selected||winner;if(obs){if(part!=='row'){const active=fight||winner;portrait($('obsIcon'),active?.icon??bonfire);$('obshead').classList.toggle('is-fighting',!!fight);$('obsLabel').textContent=fight?tr('Сейчас в бою','In battle'):winner?tr('Последняя победа','Last victory'):title;$('obsName').textContent=active?(cardTitle(active)):world;$('obsWinsLabel').textContent=tr('Победы','Victories');$('obsCount').textContent=String(s.count).padStart(2,'0');$('obsTotal').textContent=' / '+s.total;$('obsDeaths').hidden=!s.showDeaths;$('obsDeaths').textContent=tr('Смерти: ','Deaths: ')+s.deaths;}if(part!=='head'){const key=JSON.stringify([s.game,lang,s.random,s.cards.map(x=>[x.id,x.icon,x.branch])]);if(key!==lastRoster){$('obsrow').replaceChildren(...s.cards.map(x=>card(x,true)));lastRoster=key;fitObsRow();}else{for(const b of $('obsrow').children){const item=s.cards.find(x=>x.id===Number(b.dataset.id));if(item)decorate(b,item);}}}obsEffects(s,fight,winner);return;}
+ $('gameLabel').textContent='ENDINSY / '+title;$('gameTitle').textContent=third?tr('Угасающий огонь','The Fire Fades'):tr('Первородное пламя','The First Flame');$('ds1').classList.toggle('active',!third);$('ds3').classList.toggle('active',third);$('dlcLabel').textContent=third?tr('Дополнения','Expansions'):tr('Олачилль','Oolacile');if($('timerLink'))$('timerLink').href='/timer?game='+s.game;$('obsHeadLink').href='/obs?part=head&game='+s.game;$('obsRowLink').href='/obs?part=row&game='+s.game;$('obsWideLink').href='/obs?part=wide&layout=above&game='+s.game;$('obsWideIconsLink').href='/obs?part=wide&layout=icons&game='+s.game;$('obsWideStatsLink').href='/obs?part=wide&layout=stats&game='+s.game;$('obsFullLink').href='/obs?game='+s.game;$('footerGame').textContent=third?'TRACKER · THE FIRE FADES':'TRACKER · THE FIRST FLAME';$('status').textContent=!s.auto?tr('Автосчёт выключен','Auto tracking off'):s.status;$('status').classList.toggle('running',s.auto);if(!erVisible)document.title='Endinsy Pixel Souls — '+title;$('status').classList.remove('error');if($('info'))$('info').textContent=s.auto?tr('Автосчёт активен · чтение памяти игры','Auto tracking active · game memory'):tr('Нажмите «Автосчёт Windows», затем переключитесь в игру.','Click Windows auto tracking, then switch to the game.');$('subtitle').textContent=(s.random?tr('Рандомайзер · Сид ','Randomizer · Seed ')+s.seed:tr('Обычная игра','Vanilla'))+' / '+tr('Зачёт ','Progress ')+score;characterUiRender(s);$('vanilla').classList.toggle('active',!s.random);$('random').classList.toggle('active',s.random);$('vanilla').setAttribute('aria-pressed',String(!s.random));$('random').setAttribute('aria-pressed',String(s.random));$('lang').value=s.en?'en':'ru';$('score').textContent=score;renderExactMeter(s.total,s.count);$('baseCount').textContent=portraitCount(s.cards.filter(c=>!c.dlc).length);$('dlcCount').textContent=portraitCount(s.cards.filter(c=>c.dlc).length);$('deaths').textContent=s.deaths;epsFitDeathCount();$('deathStat').hidden=!s.showDeaths;$('showDeaths').checked=s.showDeaths;$('dlc').checked=s.dlc;$('dlcArea').hidden=!s.cards.some(x=>x.dlc);portrait($('heroIcon'),c?c.icon:bonfire);$('dashboard').classList.toggle('is-fighting',!!fight);$('heroName').textContent=c?(cardTitle(c)):world;$('heroTag').textContent=fight?tr('СЕЙЧАС В БОЮ','IN BATTLE'):selected?tr('РУЧНАЯ ЦЕЛЬ · НЕ БОЙ','MANUAL TARGET · NOT COMBAT'):winner?tr('ПОБЕЖДЁН','DEFEATED'):title;$('heroSub').textContent=fight?tr('Обнаружена активная полоса здоровья','Active boss gauge detected'):selected?tr('Выбрано вручную, не статус боя','Manually selected, not combat status'):winner?tr('Последняя победа','Last victory'):tr('Нет активного боя','No active battle');$('auto').textContent=s.auto?tr('Остановить автосчёт','Stop auto tracking'):tr('Автосчёт Windows','Windows auto tracking');$('auto').classList.toggle('active',s.auto);$('import').disabled=!s.readable;$('win').disabled=!s.selected;$('hint').textContent=s.cards.some(c=>c.pending)?tr('Пунктир: новый флаг, нужна ручная проверка','Dashed: candidate flag, verify manually'):tr('Текущий бой по игровой полоске здоровья.','Active fight from game boss gauge.');
  const key=JSON.stringify([s.game,s.cards.map(x=>[x.id,x.icon,x.ru,x.en,x.dlc,x.branch]),lang]);if(key!==lastRoster){$('base').replaceChildren(...s.cards.filter(x=>!x.dlc).map(x=>card(x)));$('extra').replaceChildren(...s.cards.filter(x=>x.dlc).map(x=>card(x)));$('target').replaceChildren(new Option(tr('Выбрать босса','Select boss'),'0'),...s.cards.map(c=>new Option((cardTitle(c)),c.id)));lastRoster=key;}else{for(const b of document.querySelectorAll('#base .card,#extra .card')){const item=s.cards.find(x=>x.id===Number(b.dataset.id));if(item)decorate(b,item);}}$('target').value=String(s.selected);if(document.activeElement!==$('folder'))$('folder').value=s.folder;
 }
-function epsDisconnected(){if(obs&&part!=='row')epsSpeedrun.disconnect();
+function epsDisconnected(){if(obs&&part==='wide'){epsWide.disconnect();return;}if(obs&&part!=='row')epsSpeedrun.disconnect();
  const msg=tr('Трекер не отвечает','Tracker not responding');
  if(obs){obsPrevious=null;const head=$('obshead');head.classList.remove('is-fighting','obs-just-won','obs-win-from-fight','obs-head-change','obs-head-death');$('obsLabel').textContent=tr('НЕТ СВЯЗИ','CONNECTION LOST');}
  else{$('status').textContent=msg;$('status').classList.add('error');$('dashboard').classList.remove('is-fighting');$('heroTag').textContent=tr('НЕТ СВЯЗИ','CONNECTION LOST');$('heroSub').textContent=tr('Последнее состояние сохранено','Last known state');}
